@@ -1,0 +1,900 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_approval_routing" targetNamespace="http://workorderhub.test/bpmn"
+                  exporter="Camunda Modeler" exporterVersion="5.17.0">
+  <bpmn:collaboration id="Collab_approval_routing">
+    <bpmn:participant id="Participant_approval_routing" name="Approval routing" processRef="approval_routing" />
+  </bpmn:collaboration>
+  <bpmn:process id="approval_routing" name="Approval routing" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:laneSet id="LaneSet_approval_routing">
+      <bpmn:lane id="Lane_approval_routing_0" name="System">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>load</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>owner</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ownergw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fallback</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>notify1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>threshold</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>tgw</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>notify2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>audit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>endno</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_approval_routing_1" name="Cost center owner">
+        <bpmn:flowNodeRef>l1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>info</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>timer1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>remind</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>escalate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l1gw</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_approval_routing_2" name="Finance">
+        <bpmn:flowNodeRef>l2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>timer2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>remind2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>l2gw</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_approval_routing_3" name="Requester">
+        <bpmn:flowNodeRef>tellok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>tellno</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Approval requested">
+      <bpmn:documentation>Approval requested. Owned by the system lane.</bpmn:documentation>
+      <bpmn:outgoing>Flow_app_00</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="load" name="Load work order" camunda:delegateExpression="${loadDelegate}">
+      <bpmn:documentation>Load work order. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">load</camunda:inputParameter>
+          <camunda:outputParameter name="loadDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_00</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_01</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="owner" name="Find cost center owner" camunda:delegateExpression="${ownerDelegate}">
+      <bpmn:documentation>Find cost center owner. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">owner</camunda:inputParameter>
+          <camunda:outputParameter name="ownerDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="ownergw" name="Owner found?">
+      <bpmn:documentation>Owner found?. Owned by the system lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_app_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_03</bpmn:outgoing>
+      <bpmn:outgoing>Flow_app_alt_ownergw</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="fallback" name="Use finance as fallback" camunda:delegateExpression="${fallbackDelegate}">
+      <bpmn:documentation>Use finance as fallback. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">fallback</camunda:inputParameter>
+          <camunda:outputParameter name="fallbackDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="notify1" name="Ask owner to decide" camunda:delegateExpression="${notify1Delegate}">
+      <bpmn:documentation>Ask owner to decide. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">notify1</camunda:inputParameter>
+          <camunda:outputParameter name="notify1Done">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_05</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="l1" name="Owner reviews work order" camunda:candidateGroups="facilities" camunda:formKey="embedded:app:forms/l1.html">
+      <bpmn:documentation>Owner reviews work order. Owned by the cost center owner lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">l1</camunda:inputParameter>
+          <camunda:outputParameter name="l1Done">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_05</bpmn:incoming>
+      <bpmn:incoming>Flow_app_alt_ownergw</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="info" name="Ask requester for more information" camunda:candidateGroups="requesters" camunda:formKey="embedded:app:forms/info.html">
+      <bpmn:documentation>Ask requester for more information. Owned by the cost center owner lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">info</camunda:inputParameter>
+          <camunda:outputParameter name="infoDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="timer1" name="No decision in 2 days" cancelActivity="false" attachedToRef="info">
+      <bpmn:documentation>No decision in 2 days. Owned by the cost center owner lane.</bpmn:documentation>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sendTask id="remind" name="Send reminder" camunda:delegateExpression="${remindDelegate}">
+      <bpmn:documentation>Send reminder. Owned by the cost center owner lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">remind</camunda:inputParameter>
+          <camunda:outputParameter name="remindDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_08</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="escalate" name="Escalate to deputy" camunda:delegateExpression="${escalateDelegate}">
+      <bpmn:documentation>Escalate to deputy. Owned by the cost center owner lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">escalate</camunda:inputParameter>
+          <camunda:outputParameter name="escalateDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="l1gw" name="Decision">
+      <bpmn:documentation>Decision. Owned by the cost center owner lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_app_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_app_alt_l1gw</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:businessRuleTask id="threshold" name="Check finance threshold" camunda:delegateExpression="${thresholdDelegate}">
+      <bpmn:documentation>Check finance threshold. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">threshold</camunda:inputParameter>
+          <camunda:outputParameter name="thresholdDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_11</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="tgw" name="Above threshold?">
+      <bpmn:documentation>Above threshold?. Owned by the system lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_app_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_app_alt_tgw</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="notify2" name="Ask finance to decide" camunda:delegateExpression="${notify2Delegate}">
+      <bpmn:documentation>Ask finance to decide. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">notify2</camunda:inputParameter>
+          <camunda:outputParameter name="notify2Done">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_12</bpmn:incoming>
+      <bpmn:incoming>Flow_app_alt_l1gw</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_13</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="l2" name="Finance reviews work order" camunda:candidateGroups="approvers" camunda:formKey="embedded:app:forms/l2.html">
+      <bpmn:documentation>Finance reviews work order. Owned by the finance lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">l2</camunda:inputParameter>
+          <camunda:outputParameter name="l2Done">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="timer2" name="No decision in 3 days" cancelActivity="false" attachedToRef="l2">
+      <bpmn:documentation>No decision in 3 days. Owned by the finance lane.</bpmn:documentation>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P3D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sendTask id="remind2" name="Send finance reminder" camunda:delegateExpression="${remind2Delegate}">
+      <bpmn:documentation>Send finance reminder. Owned by the finance lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">remind2</camunda:inputParameter>
+          <camunda:outputParameter name="remind2Done">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_14</bpmn:incoming>
+      <bpmn:incoming>Flow_app_alt_tgw</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_15</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="l2gw" name="Finance decision">
+      <bpmn:documentation>Finance decision. Owned by the finance lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_app_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_16</bpmn:outgoing>
+      <bpmn:outgoing>Flow_app_alt_l2gw</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="approve" name="Mark approved" camunda:delegateExpression="${approveDelegate}">
+      <bpmn:documentation>Mark approved. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">approve</camunda:inputParameter>
+          <camunda:outputParameter name="approveDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="reject" name="Mark rejected" camunda:delegateExpression="${rejectDelegate}">
+      <bpmn:documentation>Mark rejected. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">reject</camunda:inputParameter>
+          <camunda:outputParameter name="rejectDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="tellok" name="Tell requester: approved" camunda:delegateExpression="${tellokDelegate}">
+      <bpmn:documentation>Tell requester: approved. Owned by the requester lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">tellok</camunda:inputParameter>
+          <camunda:outputParameter name="tellokDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_18</bpmn:incoming>
+      <bpmn:incoming>Flow_app_alt_l2gw</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_19</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="tellno" name="Tell requester: rejected" camunda:delegateExpression="${tellnoDelegate}">
+      <bpmn:documentation>Tell requester: rejected. Owned by the requester lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">tellno</camunda:inputParameter>
+          <camunda:outputParameter name="tellnoDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_20</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="audit" name="Write audit history" camunda:delegateExpression="${auditDelegate}">
+      <bpmn:documentation>Write audit history. Owned by the system lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">audit</camunda:inputParameter>
+          <camunda:outputParameter name="auditDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_app_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_app_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="endok" name="Approved">
+      <bpmn:documentation>Approved. Owned by the system lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_app_21</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="endno" name="Rejected">
+      <bpmn:documentation>Rejected. Owned by the system lane.</bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_app_00" sourceRef="start" targetRef="load" />
+    <bpmn:sequenceFlow id="Flow_app_01" sourceRef="load" targetRef="owner" />
+    <bpmn:sequenceFlow id="Flow_app_02" sourceRef="owner" targetRef="ownergw" />
+    <bpmn:sequenceFlow id="Flow_app_03" sourceRef="ownergw" targetRef="fallback">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${ownergwResult == 'yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_app_04" sourceRef="fallback" targetRef="notify1" />
+    <bpmn:sequenceFlow id="Flow_app_05" sourceRef="notify1" targetRef="l1" />
+    <bpmn:sequenceFlow id="Flow_app_06" sourceRef="l1" targetRef="info" />
+    <bpmn:sequenceFlow id="Flow_app_07" sourceRef="info" targetRef="remind" />
+    <bpmn:sequenceFlow id="Flow_app_08" sourceRef="remind" targetRef="escalate" />
+    <bpmn:sequenceFlow id="Flow_app_09" sourceRef="escalate" targetRef="l1gw" />
+    <bpmn:sequenceFlow id="Flow_app_10" sourceRef="l1gw" targetRef="threshold">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${l1gwResult == 'yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_app_11" sourceRef="threshold" targetRef="tgw" />
+    <bpmn:sequenceFlow id="Flow_app_12" sourceRef="tgw" targetRef="notify2">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${tgwResult == 'yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_app_13" sourceRef="notify2" targetRef="l2" />
+    <bpmn:sequenceFlow id="Flow_app_14" sourceRef="l2" targetRef="remind2" />
+    <bpmn:sequenceFlow id="Flow_app_15" sourceRef="remind2" targetRef="l2gw" />
+    <bpmn:sequenceFlow id="Flow_app_16" sourceRef="l2gw" targetRef="approve">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${l2gwResult == 'yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_app_17" sourceRef="approve" targetRef="reject" />
+    <bpmn:sequenceFlow id="Flow_app_18" sourceRef="reject" targetRef="tellok" />
+    <bpmn:sequenceFlow id="Flow_app_19" sourceRef="tellok" targetRef="tellno" />
+    <bpmn:sequenceFlow id="Flow_app_20" sourceRef="tellno" targetRef="audit" />
+    <bpmn:sequenceFlow id="Flow_app_21" sourceRef="audit" targetRef="endok" />
+    <bpmn:sequenceFlow id="Flow_app_alt_ownergw" sourceRef="ownergw" targetRef="l1">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${ownergwResult == 'no'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_app_alt_l1gw" sourceRef="l1gw" targetRef="notify2">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${l1gwResult == 'no'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_app_alt_tgw" sourceRef="tgw" targetRef="remind2">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${tgwResult == 'no'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_app_alt_l2gw" sourceRef="l2gw" targetRef="tellok">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${l2gwResult == 'no'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:textAnnotation id="Note_load">
+      <bpmn:text>Load work order: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_load" associationDirection="None" sourceRef="load" targetRef="Note_load" />
+    <bpmn:textAnnotation id="Note_owner">
+      <bpmn:text>Find cost center owner: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_owner" associationDirection="None" sourceRef="owner" targetRef="Note_owner" />
+    <bpmn:textAnnotation id="Note_fallback">
+      <bpmn:text>Use finance as fallback: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_fallback" associationDirection="None" sourceRef="fallback" targetRef="Note_fallback" />
+    <bpmn:textAnnotation id="Note_notify1">
+      <bpmn:text>Ask owner to decide: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_notify1" associationDirection="None" sourceRef="notify1" targetRef="Note_notify1" />
+    <bpmn:textAnnotation id="Note_l1">
+      <bpmn:text>Owner reviews work order: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_l1" associationDirection="None" sourceRef="l1" targetRef="Note_l1" />
+    <bpmn:textAnnotation id="Note_info">
+      <bpmn:text>Ask requester for more information: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_info" associationDirection="None" sourceRef="info" targetRef="Note_info" />
+    <bpmn:textAnnotation id="Note_remind">
+      <bpmn:text>Send reminder: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_remind" associationDirection="None" sourceRef="remind" targetRef="Note_remind" />
+    <bpmn:textAnnotation id="Note_escalate">
+      <bpmn:text>Escalate to deputy: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_escalate" associationDirection="None" sourceRef="escalate" targetRef="Note_escalate" />
+    <bpmn:textAnnotation id="Note_threshold">
+      <bpmn:text>Check finance threshold: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_threshold" associationDirection="None" sourceRef="threshold" targetRef="Note_threshold" />
+    <bpmn:textAnnotation id="Note_notify2">
+      <bpmn:text>Ask finance to decide: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_notify2" associationDirection="None" sourceRef="notify2" targetRef="Note_notify2" />
+    <bpmn:textAnnotation id="Note_l2">
+      <bpmn:text>Finance reviews work order: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_l2" associationDirection="None" sourceRef="l2" targetRef="Note_l2" />
+    <bpmn:textAnnotation id="Note_remind2">
+      <bpmn:text>Send finance reminder: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_remind2" associationDirection="None" sourceRef="remind2" targetRef="Note_remind2" />
+    <bpmn:textAnnotation id="Note_approve">
+      <bpmn:text>Mark approved: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_approve" associationDirection="None" sourceRef="approve" targetRef="Note_approve" />
+    <bpmn:textAnnotation id="Note_reject">
+      <bpmn:text>Mark rejected: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_reject" associationDirection="None" sourceRef="reject" targetRef="Note_reject" />
+    <bpmn:textAnnotation id="Note_tellok">
+      <bpmn:text>Tell requester: approved: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_tellok" associationDirection="None" sourceRef="tellok" targetRef="Note_tellok" />
+    <bpmn:textAnnotation id="Note_tellno">
+      <bpmn:text>Tell requester: rejected: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_tellno" associationDirection="None" sourceRef="tellno" targetRef="Note_tellno" />
+    <bpmn:textAnnotation id="Note_audit">
+      <bpmn:text>Write audit history: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_audit" associationDirection="None" sourceRef="audit" targetRef="Note_audit" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_approval_routing">
+    <bpmndi:BPMNPlane id="Plane_approval_routing" bpmnElement="Collab_approval_routing">
+      <bpmndi:BPMNShape id="Participant_approval_routing_di" bpmnElement="Participant_approval_routing" isHorizontal="true">
+        <dc:Bounds x="100" y="60" width="3840" height="720" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_approval_routing_0_di" bpmnElement="Lane_approval_routing_0" isHorizontal="true">
+        <dc:Bounds x="130" y="60" width="3810" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_approval_routing_1_di" bpmnElement="Lane_approval_routing_1" isHorizontal="true">
+        <dc:Bounds x="130" y="240" width="3810" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_approval_routing_2_di" bpmnElement="Lane_approval_routing_2" isHorizontal="true">
+        <dc:Bounds x="130" y="420" width="3810" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_approval_routing_3_di" bpmnElement="Lane_approval_routing_3" isHorizontal="true">
+        <dc:Bounds x="130" y="600" width="3810" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="200" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="190" y="173" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="load_di" bpmnElement="load">
+        <dc:Bounds x="340" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="330" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="owner_di" bpmnElement="owner">
+        <dc:Bounds x="480" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="470" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ownergw_di" bpmnElement="ownergw" isMarkerVisible="true">
+        <dc:Bounds x="620" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="610" y="180" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fallback_di" bpmnElement="fallback">
+        <dc:Bounds x="760" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="750" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="notify1_di" bpmnElement="notify1">
+        <dc:Bounds x="900" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="890" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l1_di" bpmnElement="l1">
+        <dc:Bounds x="1040" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1030" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="info_di" bpmnElement="info">
+        <dc:Bounds x="1180" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1170" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="timer1_di" bpmnElement="timer1">
+        <dc:Bounds x="1320" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1310" y="353" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="remind_di" bpmnElement="remind">
+        <dc:Bounds x="1460" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1450" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="escalate_di" bpmnElement="escalate">
+        <dc:Bounds x="1600" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1590" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l1gw_di" bpmnElement="l1gw" isMarkerVisible="true">
+        <dc:Bounds x="1740" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1730" y="360" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="threshold_di" bpmnElement="threshold">
+        <dc:Bounds x="1880" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1870" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="tgw_di" bpmnElement="tgw" isMarkerVisible="true">
+        <dc:Bounds x="2020" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2010" y="180" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="notify2_di" bpmnElement="notify2">
+        <dc:Bounds x="2160" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2150" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l2_di" bpmnElement="l2">
+        <dc:Bounds x="2300" y="470" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2290" y="555" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="timer2_di" bpmnElement="timer2">
+        <dc:Bounds x="2440" y="492" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2430" y="533" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="remind2_di" bpmnElement="remind2">
+        <dc:Bounds x="2580" y="470" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2570" y="555" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="l2gw_di" bpmnElement="l2gw" isMarkerVisible="true">
+        <dc:Bounds x="2720" y="485" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2710" y="540" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="approve_di" bpmnElement="approve">
+        <dc:Bounds x="2860" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2850" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reject_di" bpmnElement="reject">
+        <dc:Bounds x="3000" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2990" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="tellok_di" bpmnElement="tellok">
+        <dc:Bounds x="3140" y="650" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3130" y="735" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="tellno_di" bpmnElement="tellno">
+        <dc:Bounds x="3280" y="650" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3270" y="735" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="audit_di" bpmnElement="audit">
+        <dc:Bounds x="3420" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3410" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endok_di" bpmnElement="endok">
+        <dc:Bounds x="3560" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3550" y="173" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endno_di" bpmnElement="endno">
+        <dc:Bounds x="3700" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3690" y="173" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_app_00_di" bpmnElement="Flow_app_00">
+        <di:waypoint x="236" y="150" />
+        <di:waypoint x="288" y="150" />
+        <di:waypoint x="288" y="150" />
+        <di:waypoint x="340" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_01_di" bpmnElement="Flow_app_01">
+        <di:waypoint x="440" y="150" />
+        <di:waypoint x="460" y="150" />
+        <di:waypoint x="460" y="150" />
+        <di:waypoint x="480" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_02_di" bpmnElement="Flow_app_02">
+        <di:waypoint x="580" y="150" />
+        <di:waypoint x="600" y="150" />
+        <di:waypoint x="600" y="150" />
+        <di:waypoint x="620" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_03_di" bpmnElement="Flow_app_03">
+        <di:waypoint x="670" y="150" />
+        <di:waypoint x="715" y="150" />
+        <di:waypoint x="715" y="150" />
+        <di:waypoint x="760" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_04_di" bpmnElement="Flow_app_04">
+        <di:waypoint x="860" y="150" />
+        <di:waypoint x="880" y="150" />
+        <di:waypoint x="880" y="150" />
+        <di:waypoint x="900" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_05_di" bpmnElement="Flow_app_05">
+        <di:waypoint x="1000" y="150" />
+        <di:waypoint x="1020" y="150" />
+        <di:waypoint x="1020" y="330" />
+        <di:waypoint x="1040" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_06_di" bpmnElement="Flow_app_06">
+        <di:waypoint x="1140" y="330" />
+        <di:waypoint x="1160" y="330" />
+        <di:waypoint x="1160" y="330" />
+        <di:waypoint x="1180" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_07_di" bpmnElement="Flow_app_07">
+        <di:waypoint x="1280" y="330" />
+        <di:waypoint x="1370" y="330" />
+        <di:waypoint x="1370" y="330" />
+        <di:waypoint x="1460" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_08_di" bpmnElement="Flow_app_08">
+        <di:waypoint x="1560" y="330" />
+        <di:waypoint x="1580" y="330" />
+        <di:waypoint x="1580" y="330" />
+        <di:waypoint x="1600" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_09_di" bpmnElement="Flow_app_09">
+        <di:waypoint x="1700" y="330" />
+        <di:waypoint x="1720" y="330" />
+        <di:waypoint x="1720" y="330" />
+        <di:waypoint x="1740" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_10_di" bpmnElement="Flow_app_10">
+        <di:waypoint x="1790" y="330" />
+        <di:waypoint x="1835" y="330" />
+        <di:waypoint x="1835" y="150" />
+        <di:waypoint x="1880" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_11_di" bpmnElement="Flow_app_11">
+        <di:waypoint x="1980" y="150" />
+        <di:waypoint x="2000" y="150" />
+        <di:waypoint x="2000" y="150" />
+        <di:waypoint x="2020" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_12_di" bpmnElement="Flow_app_12">
+        <di:waypoint x="2070" y="150" />
+        <di:waypoint x="2115" y="150" />
+        <di:waypoint x="2115" y="150" />
+        <di:waypoint x="2160" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_13_di" bpmnElement="Flow_app_13">
+        <di:waypoint x="2260" y="150" />
+        <di:waypoint x="2280" y="150" />
+        <di:waypoint x="2280" y="510" />
+        <di:waypoint x="2300" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_14_di" bpmnElement="Flow_app_14">
+        <di:waypoint x="2400" y="510" />
+        <di:waypoint x="2490" y="510" />
+        <di:waypoint x="2490" y="510" />
+        <di:waypoint x="2580" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_15_di" bpmnElement="Flow_app_15">
+        <di:waypoint x="2680" y="510" />
+        <di:waypoint x="2700" y="510" />
+        <di:waypoint x="2700" y="510" />
+        <di:waypoint x="2720" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_16_di" bpmnElement="Flow_app_16">
+        <di:waypoint x="2770" y="510" />
+        <di:waypoint x="2815" y="510" />
+        <di:waypoint x="2815" y="150" />
+        <di:waypoint x="2860" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_17_di" bpmnElement="Flow_app_17">
+        <di:waypoint x="2960" y="150" />
+        <di:waypoint x="2980" y="150" />
+        <di:waypoint x="2980" y="150" />
+        <di:waypoint x="3000" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_18_di" bpmnElement="Flow_app_18">
+        <di:waypoint x="3100" y="150" />
+        <di:waypoint x="3120" y="150" />
+        <di:waypoint x="3120" y="690" />
+        <di:waypoint x="3140" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_19_di" bpmnElement="Flow_app_19">
+        <di:waypoint x="3240" y="690" />
+        <di:waypoint x="3260" y="690" />
+        <di:waypoint x="3260" y="690" />
+        <di:waypoint x="3280" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_20_di" bpmnElement="Flow_app_20">
+        <di:waypoint x="3380" y="690" />
+        <di:waypoint x="3400" y="690" />
+        <di:waypoint x="3400" y="150" />
+        <di:waypoint x="3420" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_21_di" bpmnElement="Flow_app_21">
+        <di:waypoint x="3520" y="150" />
+        <di:waypoint x="3540" y="150" />
+        <di:waypoint x="3540" y="150" />
+        <di:waypoint x="3560" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_alt_ownergw_di" bpmnElement="Flow_app_alt_ownergw">
+        <di:waypoint x="670" y="150" />
+        <di:waypoint x="855" y="150" />
+        <di:waypoint x="855" y="330" />
+        <di:waypoint x="1040" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_alt_l1gw_di" bpmnElement="Flow_app_alt_l1gw">
+        <di:waypoint x="1790" y="330" />
+        <di:waypoint x="1975" y="330" />
+        <di:waypoint x="1975" y="150" />
+        <di:waypoint x="2160" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_alt_tgw_di" bpmnElement="Flow_app_alt_tgw">
+        <di:waypoint x="2070" y="150" />
+        <di:waypoint x="2325" y="150" />
+        <di:waypoint x="2325" y="510" />
+        <di:waypoint x="2580" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_app_alt_l2gw_di" bpmnElement="Flow_app_alt_l2gw">
+        <di:waypoint x="2770" y="510" />
+        <di:waypoint x="2955" y="510" />
+        <di:waypoint x="2955" y="690" />
+        <di:waypoint x="3140" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_load_di" bpmnElement="Note_load">
+        <dc:Bounds x="340" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_load_di" bpmnElement="Assoc_load">
+        <di:waypoint x="390" y="110" />
+        <di:waypoint x="390" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_owner_di" bpmnElement="Note_owner">
+        <dc:Bounds x="480" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_owner_di" bpmnElement="Assoc_owner">
+        <di:waypoint x="530" y="110" />
+        <di:waypoint x="530" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_fallback_di" bpmnElement="Note_fallback">
+        <dc:Bounds x="760" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_fallback_di" bpmnElement="Assoc_fallback">
+        <di:waypoint x="810" y="110" />
+        <di:waypoint x="810" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_notify1_di" bpmnElement="Note_notify1">
+        <dc:Bounds x="900" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_notify1_di" bpmnElement="Assoc_notify1">
+        <di:waypoint x="950" y="110" />
+        <di:waypoint x="950" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_l1_di" bpmnElement="Note_l1">
+        <dc:Bounds x="1040" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_l1_di" bpmnElement="Assoc_l1">
+        <di:waypoint x="1090" y="290" />
+        <di:waypoint x="1090" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_info_di" bpmnElement="Note_info">
+        <dc:Bounds x="1180" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_info_di" bpmnElement="Assoc_info">
+        <di:waypoint x="1230" y="290" />
+        <di:waypoint x="1230" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_remind_di" bpmnElement="Note_remind">
+        <dc:Bounds x="1460" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_remind_di" bpmnElement="Assoc_remind">
+        <di:waypoint x="1510" y="290" />
+        <di:waypoint x="1510" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_escalate_di" bpmnElement="Note_escalate">
+        <dc:Bounds x="1600" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_escalate_di" bpmnElement="Assoc_escalate">
+        <di:waypoint x="1650" y="290" />
+        <di:waypoint x="1650" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_threshold_di" bpmnElement="Note_threshold">
+        <dc:Bounds x="1880" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_threshold_di" bpmnElement="Assoc_threshold">
+        <di:waypoint x="1930" y="110" />
+        <di:waypoint x="1930" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_notify2_di" bpmnElement="Note_notify2">
+        <dc:Bounds x="2160" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_notify2_di" bpmnElement="Assoc_notify2">
+        <di:waypoint x="2210" y="110" />
+        <di:waypoint x="2210" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_l2_di" bpmnElement="Note_l2">
+        <dc:Bounds x="2300" y="400" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_l2_di" bpmnElement="Assoc_l2">
+        <di:waypoint x="2350" y="470" />
+        <di:waypoint x="2350" y="455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_remind2_di" bpmnElement="Note_remind2">
+        <dc:Bounds x="2580" y="400" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_remind2_di" bpmnElement="Assoc_remind2">
+        <di:waypoint x="2630" y="470" />
+        <di:waypoint x="2630" y="455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_approve_di" bpmnElement="Note_approve">
+        <dc:Bounds x="2860" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_approve_di" bpmnElement="Assoc_approve">
+        <di:waypoint x="2910" y="110" />
+        <di:waypoint x="2910" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_reject_di" bpmnElement="Note_reject">
+        <dc:Bounds x="3000" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_reject_di" bpmnElement="Assoc_reject">
+        <di:waypoint x="3050" y="110" />
+        <di:waypoint x="3050" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_tellok_di" bpmnElement="Note_tellok">
+        <dc:Bounds x="3140" y="580" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_tellok_di" bpmnElement="Assoc_tellok">
+        <di:waypoint x="3190" y="650" />
+        <di:waypoint x="3190" y="635" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_tellno_di" bpmnElement="Note_tellno">
+        <dc:Bounds x="3280" y="580" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_tellno_di" bpmnElement="Assoc_tellno">
+        <di:waypoint x="3330" y="650" />
+        <di:waypoint x="3330" y="635" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_audit_di" bpmnElement="Note_audit">
+        <dc:Bounds x="3420" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_audit_di" bpmnElement="Assoc_audit">
+        <di:waypoint x="3470" y="110" />
+        <di:waypoint x="3470" y="95" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

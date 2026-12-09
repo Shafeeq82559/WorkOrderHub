@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: workorderhub
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports: ["3306:3306"]
+  workorder-service:
+    build: ../api/workorder-service
+    environment:
+      SPRING_PROFILES_ACTIVE: preprod,deploy
+      DB_URL: jdbc:mysql://mysql:3306/workorderhub
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports: ["8080:8080"]
+    depends_on: [mysql]
+  parts-service:
+    build: ../services/parts-service
+    environment:
+      PARTS_DB_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/parts
+    ports: ["8090:8090"]
+    depends_on: [mysql]

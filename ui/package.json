@@ -1,0 +1,28 @@
+{
+  "name": "workorderhub-ui",
+  "version": "1.4.0",
+  "private": true,
+  "description": "WorkOrderHub web part: work orders, approvals, billing",
+  "scripts": {
+    "start": "webpack serve --mode development",
+    "build": "webpack --mode production",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@reduxjs/toolkit": "1.9.7",
+    "primeicons": "6.0.1",
+    "primereact": "8.7.3",
+    "react": "17.0.2",
+    "react-dom": "17.0.2",
+    "react-redux": "7.2.9",
+    "react-router-dom": "5.3.4",
+    "redux-saga": "1.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "17.0.80",
+    "@types/react-dom": "17.0.25",
+    "@types/react-router-dom": "5.3.3",
+    "sass": "1.69.5",
+    "typescript": "4.9.5"
+  }
+}

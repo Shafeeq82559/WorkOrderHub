@@ -1,0 +1,848 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_emergency_dispatch" targetNamespace="http://workorderhub.test/bpmn"
+                  exporter="Camunda Modeler" exporterVersion="5.17.0">
+  <bpmn:message id="msg_ack" name="Supervisor acknowledges" />
+  <bpmn:message id="msg_eta" name="Technician en route" />
+  <bpmn:collaboration id="Collab_emergency_dispatch">
+    <bpmn:participant id="Participant_emergency_dispatch" name="Emergency dispatch" processRef="emergency_dispatch" />
+  </bpmn:collaboration>
+  <bpmn:process id="emergency_dispatch" name="Emergency dispatch" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:laneSet id="LaneSet_emergency_dispatch">
+      <bpmn:lane id="Lane_emergency_dispatch_0" name="Requester">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>safe</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_emergency_dispatch_1" name="On-call supervisor">
+        <bpmn:flowNodeRef>page</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ack</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>timer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>backup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>triage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>services</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>nearest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>dispatch</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_emergency_dispatch_2" name="Technician">
+        <bpmn:flowNodeRef>eta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>onsite</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>isolate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>make</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>temp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>followup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>photos</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_emergency_dispatch_3" name="Facilities">
+        <bpmn:flowNodeRef>report</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>insurer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>claim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Emergency raised">
+      <bpmn:documentation>Emergency raised. Owned by the requester lane.</bpmn:documentation>
+      <bpmn:outgoing>Flow_eme_00</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="safe" name="Make people safe" camunda:candidateGroups="approvers" camunda:formKey="embedded:app:forms/safe.html">
+      <bpmn:documentation>Make people safe. Owned by the requester lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">safe</camunda:inputParameter>
+          <camunda:outputParameter name="safeDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_00</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_01</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="page" name="Page on-call supervisor" camunda:delegateExpression="${pageDelegate}">
+      <bpmn:documentation>Page on-call supervisor. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">page</camunda:inputParameter>
+          <camunda:outputParameter name="pageDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_02</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="ack" name="Supervisor acknowledges">
+      <bpmn:documentation>Supervisor acknowledges. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:messageEventDefinition messageRef="msg_ack" />
+      <bpmn:incoming>Flow_eme_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_03</bpmn:outgoing>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:boundaryEvent id="timer" name="No acknowledgement in 10 minutes" cancelActivity="false" attachedToRef="page">
+      <bpmn:documentation>No acknowledgement in 10 minutes. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sendTask id="backup" name="Page backup supervisor" camunda:delegateExpression="${backupDelegate}">
+      <bpmn:documentation>Page backup supervisor. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">backup</camunda:inputParameter>
+          <camunda:outputParameter name="backupDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_04</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="triage" name="Triage by phone" camunda:candidateGroups="facilities" camunda:formKey="embedded:app:forms/triage.html">
+      <bpmn:documentation>Triage by phone. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">triage</camunda:inputParameter>
+          <camunda:outputParameter name="triageDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="sev" name="Danger to life?">
+      <bpmn:documentation>Danger to life?. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_eme_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_06</bpmn:outgoing>
+      <bpmn:outgoing>Flow_eme_alt_sev</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="services" name="Confirm emergency services called" camunda:delegateExpression="${servicesDelegate}">
+      <bpmn:documentation>Confirm emergency services called. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">services</camunda:inputParameter>
+          <camunda:outputParameter name="servicesDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_07</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="nearest" name="Find nearest technician" camunda:delegateExpression="${nearestDelegate}">
+      <bpmn:documentation>Find nearest technician. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">nearest</camunda:inputParameter>
+          <camunda:outputParameter name="nearestDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="dispatch" name="Dispatch technician" camunda:delegateExpression="${dispatchDelegate}">
+      <bpmn:documentation>Dispatch technician. Owned by the on-call supervisor lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">dispatch</camunda:inputParameter>
+          <camunda:outputParameter name="dispatchDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_08</bpmn:incoming>
+      <bpmn:incoming>Flow_eme_alt_sev</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_09</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="eta" name="Technician en route">
+      <bpmn:documentation>Technician en route. Owned by the technician lane.</bpmn:documentation>
+      <bpmn:messageEventDefinition messageRef="msg_eta" />
+      <bpmn:incoming>Flow_eme_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_10</bpmn:outgoing>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="onsite" name="Technician on site" camunda:candidateGroups="supervisors" camunda:formKey="embedded:app:forms/onsite.html">
+      <bpmn:documentation>Technician on site. Owned by the technician lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">onsite</camunda:inputParameter>
+          <camunda:outputParameter name="onsiteDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="isolate" name="Isolate supply" camunda:candidateGroups="facilities" camunda:formKey="embedded:app:forms/isolate.html">
+      <bpmn:documentation>Isolate supply. Owned by the technician lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">isolate</camunda:inputParameter>
+          <camunda:outputParameter name="isolateDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="make" name="Make area safe" camunda:candidateGroups="requesters" camunda:formKey="embedded:app:forms/make.html">
+      <bpmn:documentation>Make area safe. Owned by the technician lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">make</camunda:inputParameter>
+          <camunda:outputParameter name="makeDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="temp" name="Temporary fix only?">
+      <bpmn:documentation>Temporary fix only?. Owned by the technician lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_eme_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_eme_alt_temp</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="followup" name="Create follow-up work order" camunda:delegateExpression="${followupDelegate}">
+      <bpmn:documentation>Create follow-up work order. Owned by the technician lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">followup</camunda:inputParameter>
+          <camunda:outputParameter name="followupDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="photos" name="Upload photos" camunda:candidateGroups="schedulers" camunda:formKey="embedded:app:forms/photos.html">
+      <bpmn:documentation>Upload photos. Owned by the technician lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">photos</camunda:inputParameter>
+          <camunda:outputParameter name="photosDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="report" name="Write incident report" camunda:candidateGroups="technicians" camunda:formKey="embedded:app:forms/report.html">
+      <bpmn:documentation>Write incident report. Owned by the facilities lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">report</camunda:inputParameter>
+          <camunda:outputParameter name="reportDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_16</bpmn:incoming>
+      <bpmn:incoming>Flow_eme_alt_temp</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_17</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="insurer" name="Insurance claim?">
+      <bpmn:documentation>Insurance claim?. Owned by the facilities lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_eme_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_18</bpmn:outgoing>
+      <bpmn:outgoing>Flow_eme_alt_insurer</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="claim" name="Notify insurer" camunda:candidateGroups="facilities" camunda:formKey="embedded:app:forms/claim.html">
+      <bpmn:documentation>Notify insurer. Owned by the facilities lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">claim</camunda:inputParameter>
+          <camunda:outputParameter name="claimDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="review" name="Post-incident review" camunda:candidateGroups="requesters" camunda:formKey="embedded:app:forms/review.html">
+      <bpmn:documentation>Post-incident review. Owned by the facilities lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">review</camunda:inputParameter>
+          <camunda:outputParameter name="reviewDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="close" name="Close emergency" camunda:delegateExpression="${closeDelegate}">
+      <bpmn:documentation>Close emergency. Owned by the facilities lane.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="workOrderId">${workOrderId}</camunda:inputParameter>
+          <camunda:inputParameter name="step">close</camunda:inputParameter>
+          <camunda:outputParameter name="closeDone">${true}</camunda:outputParameter>
+        </camunda:inputOutput>
+        <camunda:executionListener class="com.workorderhub.workflow.AuditListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_eme_20</bpmn:incoming>
+      <bpmn:incoming>Flow_eme_alt_insurer</bpmn:incoming>
+      <bpmn:outgoing>Flow_eme_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="Emergency closed">
+      <bpmn:documentation>Emergency closed. Owned by the facilities lane.</bpmn:documentation>
+      <bpmn:incoming>Flow_eme_21</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_eme_00" sourceRef="start" targetRef="safe" />
+    <bpmn:sequenceFlow id="Flow_eme_01" sourceRef="safe" targetRef="page" />
+    <bpmn:sequenceFlow id="Flow_eme_02" sourceRef="page" targetRef="ack" />
+    <bpmn:sequenceFlow id="Flow_eme_03" sourceRef="ack" targetRef="backup" />
+    <bpmn:sequenceFlow id="Flow_eme_04" sourceRef="backup" targetRef="triage" />
+    <bpmn:sequenceFlow id="Flow_eme_05" sourceRef="triage" targetRef="sev" />
+    <bpmn:sequenceFlow id="Flow_eme_06" sourceRef="sev" targetRef="services">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${sevResult == 'yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_eme_07" sourceRef="services" targetRef="nearest" />
+    <bpmn:sequenceFlow id="Flow_eme_08" sourceRef="nearest" targetRef="dispatch" />
+    <bpmn:sequenceFlow id="Flow_eme_09" sourceRef="dispatch" targetRef="eta" />
+    <bpmn:sequenceFlow id="Flow_eme_10" sourceRef="eta" targetRef="onsite" />
+    <bpmn:sequenceFlow id="Flow_eme_11" sourceRef="onsite" targetRef="isolate" />
+    <bpmn:sequenceFlow id="Flow_eme_12" sourceRef="isolate" targetRef="make" />
+    <bpmn:sequenceFlow id="Flow_eme_13" sourceRef="make" targetRef="temp" />
+    <bpmn:sequenceFlow id="Flow_eme_14" sourceRef="temp" targetRef="followup">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${tempResult == 'yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_eme_15" sourceRef="followup" targetRef="photos" />
+    <bpmn:sequenceFlow id="Flow_eme_16" sourceRef="photos" targetRef="report" />
+    <bpmn:sequenceFlow id="Flow_eme_17" sourceRef="report" targetRef="insurer" />
+    <bpmn:sequenceFlow id="Flow_eme_18" sourceRef="insurer" targetRef="claim">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${insurerResult == 'yes'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_eme_19" sourceRef="claim" targetRef="review" />
+    <bpmn:sequenceFlow id="Flow_eme_20" sourceRef="review" targetRef="close" />
+    <bpmn:sequenceFlow id="Flow_eme_21" sourceRef="close" targetRef="end" />
+    <bpmn:sequenceFlow id="Flow_eme_alt_sev" sourceRef="sev" targetRef="dispatch">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${sevResult == 'no'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_eme_alt_temp" sourceRef="temp" targetRef="report">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${tempResult == 'no'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_eme_alt_insurer" sourceRef="insurer" targetRef="close">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${insurerResult == 'no'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:textAnnotation id="Note_safe">
+      <bpmn:text>Make people safe: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_safe" associationDirection="None" sourceRef="safe" targetRef="Note_safe" />
+    <bpmn:textAnnotation id="Note_page">
+      <bpmn:text>Page on-call supervisor: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_page" associationDirection="None" sourceRef="page" targetRef="Note_page" />
+    <bpmn:textAnnotation id="Note_backup">
+      <bpmn:text>Page backup supervisor: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_backup" associationDirection="None" sourceRef="backup" targetRef="Note_backup" />
+    <bpmn:textAnnotation id="Note_triage">
+      <bpmn:text>Triage by phone: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_triage" associationDirection="None" sourceRef="triage" targetRef="Note_triage" />
+    <bpmn:textAnnotation id="Note_services">
+      <bpmn:text>Confirm emergency services called: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_services" associationDirection="None" sourceRef="services" targetRef="Note_services" />
+    <bpmn:textAnnotation id="Note_nearest">
+      <bpmn:text>Find nearest technician: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_nearest" associationDirection="None" sourceRef="nearest" targetRef="Note_nearest" />
+    <bpmn:textAnnotation id="Note_dispatch">
+      <bpmn:text>Dispatch technician: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_dispatch" associationDirection="None" sourceRef="dispatch" targetRef="Note_dispatch" />
+    <bpmn:textAnnotation id="Note_onsite">
+      <bpmn:text>Technician on site: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_onsite" associationDirection="None" sourceRef="onsite" targetRef="Note_onsite" />
+    <bpmn:textAnnotation id="Note_isolate">
+      <bpmn:text>Isolate supply: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_isolate" associationDirection="None" sourceRef="isolate" targetRef="Note_isolate" />
+    <bpmn:textAnnotation id="Note_make">
+      <bpmn:text>Make area safe: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_make" associationDirection="None" sourceRef="make" targetRef="Note_make" />
+    <bpmn:textAnnotation id="Note_followup">
+      <bpmn:text>Create follow-up work order: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_followup" associationDirection="None" sourceRef="followup" targetRef="Note_followup" />
+    <bpmn:textAnnotation id="Note_photos">
+      <bpmn:text>Upload photos: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_photos" associationDirection="None" sourceRef="photos" targetRef="Note_photos" />
+    <bpmn:textAnnotation id="Note_report">
+      <bpmn:text>Write incident report: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_report" associationDirection="None" sourceRef="report" targetRef="Note_report" />
+    <bpmn:textAnnotation id="Note_claim">
+      <bpmn:text>Notify insurer: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_claim" associationDirection="None" sourceRef="claim" targetRef="Note_claim" />
+    <bpmn:textAnnotation id="Note_review">
+      <bpmn:text>Post-incident review: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_review" associationDirection="None" sourceRef="review" targetRef="Note_review" />
+    <bpmn:textAnnotation id="Note_close">
+      <bpmn:text>Close emergency: see the runbook section for this step. SLA clock keeps running.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_close" associationDirection="None" sourceRef="close" targetRef="Note_close" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_emergency_dispatch">
+    <bpmndi:BPMNPlane id="Plane_emergency_dispatch" bpmnElement="Collab_emergency_dispatch">
+      <bpmndi:BPMNShape id="Participant_emergency_dispatch_di" bpmnElement="Participant_emergency_dispatch" isHorizontal="true">
+        <dc:Bounds x="100" y="60" width="3560" height="720" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_emergency_dispatch_0_di" bpmnElement="Lane_emergency_dispatch_0" isHorizontal="true">
+        <dc:Bounds x="130" y="60" width="3530" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_emergency_dispatch_1_di" bpmnElement="Lane_emergency_dispatch_1" isHorizontal="true">
+        <dc:Bounds x="130" y="240" width="3530" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_emergency_dispatch_2_di" bpmnElement="Lane_emergency_dispatch_2" isHorizontal="true">
+        <dc:Bounds x="130" y="420" width="3530" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_emergency_dispatch_3_di" bpmnElement="Lane_emergency_dispatch_3" isHorizontal="true">
+        <dc:Bounds x="130" y="600" width="3530" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="200" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="190" y="173" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="safe_di" bpmnElement="safe">
+        <dc:Bounds x="340" y="110" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="330" y="195" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="page_di" bpmnElement="page">
+        <dc:Bounds x="480" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="470" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ack_di" bpmnElement="ack">
+        <dc:Bounds x="620" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="610" y="353" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="timer_di" bpmnElement="timer">
+        <dc:Bounds x="760" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="750" y="353" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="backup_di" bpmnElement="backup">
+        <dc:Bounds x="900" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="890" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="triage_di" bpmnElement="triage">
+        <dc:Bounds x="1040" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1030" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sev_di" bpmnElement="sev" isMarkerVisible="true">
+        <dc:Bounds x="1180" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1170" y="360" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="services_di" bpmnElement="services">
+        <dc:Bounds x="1320" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1310" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="nearest_di" bpmnElement="nearest">
+        <dc:Bounds x="1460" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1450" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="dispatch_di" bpmnElement="dispatch">
+        <dc:Bounds x="1600" y="290" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1590" y="375" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eta_di" bpmnElement="eta">
+        <dc:Bounds x="1740" y="492" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1730" y="533" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="onsite_di" bpmnElement="onsite">
+        <dc:Bounds x="1880" y="470" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1870" y="555" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="isolate_di" bpmnElement="isolate">
+        <dc:Bounds x="2020" y="470" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2010" y="555" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="make_di" bpmnElement="make">
+        <dc:Bounds x="2160" y="470" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2150" y="555" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="temp_di" bpmnElement="temp" isMarkerVisible="true">
+        <dc:Bounds x="2300" y="485" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2290" y="540" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="followup_di" bpmnElement="followup">
+        <dc:Bounds x="2440" y="470" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2430" y="555" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="photos_di" bpmnElement="photos">
+        <dc:Bounds x="2580" y="470" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2570" y="555" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="report_di" bpmnElement="report">
+        <dc:Bounds x="2720" y="650" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2710" y="735" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="insurer_di" bpmnElement="insurer" isMarkerVisible="true">
+        <dc:Bounds x="2860" y="665" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2850" y="720" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="claim_di" bpmnElement="claim">
+        <dc:Bounds x="3000" y="650" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2990" y="735" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="review_di" bpmnElement="review">
+        <dc:Bounds x="3140" y="650" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3130" y="735" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="close_di" bpmnElement="close">
+        <dc:Bounds x="3280" y="650" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3270" y="735" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end">
+        <dc:Bounds x="3420" y="672" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3410" y="713" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_eme_00_di" bpmnElement="Flow_eme_00">
+        <di:waypoint x="236" y="150" />
+        <di:waypoint x="288" y="150" />
+        <di:waypoint x="288" y="150" />
+        <di:waypoint x="340" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_01_di" bpmnElement="Flow_eme_01">
+        <di:waypoint x="440" y="150" />
+        <di:waypoint x="460" y="150" />
+        <di:waypoint x="460" y="330" />
+        <di:waypoint x="480" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_02_di" bpmnElement="Flow_eme_02">
+        <di:waypoint x="580" y="330" />
+        <di:waypoint x="600" y="330" />
+        <di:waypoint x="600" y="330" />
+        <di:waypoint x="620" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_03_di" bpmnElement="Flow_eme_03">
+        <di:waypoint x="656" y="330" />
+        <di:waypoint x="778" y="330" />
+        <di:waypoint x="778" y="330" />
+        <di:waypoint x="900" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_04_di" bpmnElement="Flow_eme_04">
+        <di:waypoint x="1000" y="330" />
+        <di:waypoint x="1020" y="330" />
+        <di:waypoint x="1020" y="330" />
+        <di:waypoint x="1040" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_05_di" bpmnElement="Flow_eme_05">
+        <di:waypoint x="1140" y="330" />
+        <di:waypoint x="1160" y="330" />
+        <di:waypoint x="1160" y="330" />
+        <di:waypoint x="1180" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_06_di" bpmnElement="Flow_eme_06">
+        <di:waypoint x="1230" y="330" />
+        <di:waypoint x="1275" y="330" />
+        <di:waypoint x="1275" y="330" />
+        <di:waypoint x="1320" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_07_di" bpmnElement="Flow_eme_07">
+        <di:waypoint x="1420" y="330" />
+        <di:waypoint x="1440" y="330" />
+        <di:waypoint x="1440" y="330" />
+        <di:waypoint x="1460" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_08_di" bpmnElement="Flow_eme_08">
+        <di:waypoint x="1560" y="330" />
+        <di:waypoint x="1580" y="330" />
+        <di:waypoint x="1580" y="330" />
+        <di:waypoint x="1600" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_09_di" bpmnElement="Flow_eme_09">
+        <di:waypoint x="1700" y="330" />
+        <di:waypoint x="1720" y="330" />
+        <di:waypoint x="1720" y="510" />
+        <di:waypoint x="1740" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_10_di" bpmnElement="Flow_eme_10">
+        <di:waypoint x="1776" y="510" />
+        <di:waypoint x="1828" y="510" />
+        <di:waypoint x="1828" y="510" />
+        <di:waypoint x="1880" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_11_di" bpmnElement="Flow_eme_11">
+        <di:waypoint x="1980" y="510" />
+        <di:waypoint x="2000" y="510" />
+        <di:waypoint x="2000" y="510" />
+        <di:waypoint x="2020" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_12_di" bpmnElement="Flow_eme_12">
+        <di:waypoint x="2120" y="510" />
+        <di:waypoint x="2140" y="510" />
+        <di:waypoint x="2140" y="510" />
+        <di:waypoint x="2160" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_13_di" bpmnElement="Flow_eme_13">
+        <di:waypoint x="2260" y="510" />
+        <di:waypoint x="2280" y="510" />
+        <di:waypoint x="2280" y="510" />
+        <di:waypoint x="2300" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_14_di" bpmnElement="Flow_eme_14">
+        <di:waypoint x="2350" y="510" />
+        <di:waypoint x="2395" y="510" />
+        <di:waypoint x="2395" y="510" />
+        <di:waypoint x="2440" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_15_di" bpmnElement="Flow_eme_15">
+        <di:waypoint x="2540" y="510" />
+        <di:waypoint x="2560" y="510" />
+        <di:waypoint x="2560" y="510" />
+        <di:waypoint x="2580" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_16_di" bpmnElement="Flow_eme_16">
+        <di:waypoint x="2680" y="510" />
+        <di:waypoint x="2700" y="510" />
+        <di:waypoint x="2700" y="690" />
+        <di:waypoint x="2720" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_17_di" bpmnElement="Flow_eme_17">
+        <di:waypoint x="2820" y="690" />
+        <di:waypoint x="2840" y="690" />
+        <di:waypoint x="2840" y="690" />
+        <di:waypoint x="2860" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_18_di" bpmnElement="Flow_eme_18">
+        <di:waypoint x="2910" y="690" />
+        <di:waypoint x="2955" y="690" />
+        <di:waypoint x="2955" y="690" />
+        <di:waypoint x="3000" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_19_di" bpmnElement="Flow_eme_19">
+        <di:waypoint x="3100" y="690" />
+        <di:waypoint x="3120" y="690" />
+        <di:waypoint x="3120" y="690" />
+        <di:waypoint x="3140" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_20_di" bpmnElement="Flow_eme_20">
+        <di:waypoint x="3240" y="690" />
+        <di:waypoint x="3260" y="690" />
+        <di:waypoint x="3260" y="690" />
+        <di:waypoint x="3280" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_21_di" bpmnElement="Flow_eme_21">
+        <di:waypoint x="3380" y="690" />
+        <di:waypoint x="3400" y="690" />
+        <di:waypoint x="3400" y="690" />
+        <di:waypoint x="3420" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_alt_sev_di" bpmnElement="Flow_eme_alt_sev">
+        <di:waypoint x="1230" y="330" />
+        <di:waypoint x="1415" y="330" />
+        <di:waypoint x="1415" y="330" />
+        <di:waypoint x="1600" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_alt_temp_di" bpmnElement="Flow_eme_alt_temp">
+        <di:waypoint x="2350" y="510" />
+        <di:waypoint x="2535" y="510" />
+        <di:waypoint x="2535" y="690" />
+        <di:waypoint x="2720" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_eme_alt_insurer_di" bpmnElement="Flow_eme_alt_insurer">
+        <di:waypoint x="2910" y="690" />
+        <di:waypoint x="3095" y="690" />
+        <di:waypoint x="3095" y="690" />
+        <di:waypoint x="3280" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_safe_di" bpmnElement="Note_safe">
+        <dc:Bounds x="340" y="40" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_safe_di" bpmnElement="Assoc_safe">
+        <di:waypoint x="390" y="110" />
+        <di:waypoint x="390" y="95" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_page_di" bpmnElement="Note_page">
+        <dc:Bounds x="480" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_page_di" bpmnElement="Assoc_page">
+        <di:waypoint x="530" y="290" />
+        <di:waypoint x="530" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_backup_di" bpmnElement="Note_backup">
+        <dc:Bounds x="900" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_backup_di" bpmnElement="Assoc_backup">
+        <di:waypoint x="950" y="290" />
+        <di:waypoint x="950" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_triage_di" bpmnElement="Note_triage">
+        <dc:Bounds x="1040" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_triage_di" bpmnElement="Assoc_triage">
+        <di:waypoint x="1090" y="290" />
+        <di:waypoint x="1090" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_services_di" bpmnElement="Note_services">
+        <dc:Bounds x="1320" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_services_di" bpmnElement="Assoc_services">
+        <di:waypoint x="1370" y="290" />
+        <di:waypoint x="1370" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_nearest_di" bpmnElement="Note_nearest">
+        <dc:Bounds x="1460" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_nearest_di" bpmnElement="Assoc_nearest">
+        <di:waypoint x="1510" y="290" />
+        <di:waypoint x="1510" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_dispatch_di" bpmnElement="Note_dispatch">
+        <dc:Bounds x="1600" y="220" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_dispatch_di" bpmnElement="Assoc_dispatch">
+        <di:waypoint x="1650" y="290" />
+        <di:waypoint x="1650" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_onsite_di" bpmnElement="Note_onsite">
+        <dc:Bounds x="1880" y="400" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_onsite_di" bpmnElement="Assoc_onsite">
+        <di:waypoint x="1930" y="470" />
+        <di:waypoint x="1930" y="455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_isolate_di" bpmnElement="Note_isolate">
+        <dc:Bounds x="2020" y="400" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_isolate_di" bpmnElement="Assoc_isolate">
+        <di:waypoint x="2070" y="470" />
+        <di:waypoint x="2070" y="455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_make_di" bpmnElement="Note_make">
+        <dc:Bounds x="2160" y="400" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_make_di" bpmnElement="Assoc_make">
+        <di:waypoint x="2210" y="470" />
+        <di:waypoint x="2210" y="455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_followup_di" bpmnElement="Note_followup">
+        <dc:Bounds x="2440" y="400" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_followup_di" bpmnElement="Assoc_followup">
+        <di:waypoint x="2490" y="470" />
+        <di:waypoint x="2490" y="455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_photos_di" bpmnElement="Note_photos">
+        <dc:Bounds x="2580" y="400" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_photos_di" bpmnElement="Assoc_photos">
+        <di:waypoint x="2630" y="470" />
+        <di:waypoint x="2630" y="455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_report_di" bpmnElement="Note_report">
+        <dc:Bounds x="2720" y="580" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_report_di" bpmnElement="Assoc_report">
+        <di:waypoint x="2770" y="650" />
+        <di:waypoint x="2770" y="635" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_claim_di" bpmnElement="Note_claim">
+        <dc:Bounds x="3000" y="580" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_claim_di" bpmnElement="Assoc_claim">
+        <di:waypoint x="3050" y="650" />
+        <di:waypoint x="3050" y="635" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_review_di" bpmnElement="Note_review">
+        <dc:Bounds x="3140" y="580" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_review_di" bpmnElement="Assoc_review">
+        <di:waypoint x="3190" y="650" />
+        <di:waypoint x="3190" y="635" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Note_close_di" bpmnElement="Note_close">
+        <dc:Bounds x="3280" y="580" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_close_di" bpmnElement="Assoc_close">
+        <di:waypoint x="3330" y="650" />
+        <di:waypoint x="3330" y="635" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

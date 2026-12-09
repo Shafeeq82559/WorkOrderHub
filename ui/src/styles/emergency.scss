@@ -1,0 +1,1808 @@
+// Emergency form and incident screens. Loaded only by the emergency route.
+
+$alert: #b03a2e;
+$alert-soft: #fbeae8;
+$gap: 12px;
+$radius: 4px;
+$border: #e3c4c0;
+$text: #2b1d1b;
+
+.woh-emergency {
+  background: $alert-soft;
+  gap: 6px;
+  color: $text;
+  display: grid;
+  font-weight: 700;
+
+  &__meta {
+    gap: 6px;
+    background: #fff;
+    border: 2px solid $alert;
+    display: flex;
+  }
+
+  &__row {
+    color: #fff;
+    border: none;
+    gap: 6px;
+    padding: $gap;
+  }
+
+  &__actions {
+    border-radius: 999px;
+    background: $alert-soft;
+    color: #fff;
+    padding: $gap;
+  }
+
+  &__value {
+    gap: 6px;
+    font-weight: 600;
+    background: $alert-soft;
+    display: flex;
+  }
+
+  &__body {
+    padding: 4px 8px;
+    background: $alert;
+    gap: 6px;
+    display: block;
+  }
+
+  &__hint {
+    background: $alert;
+    margin: 0;
+    font-weight: 700;
+    border: 2px solid $alert;
+  }
+
+  &__footer {
+    border: none;
+    margin: 0;
+    padding: 8px $gap;
+    background: $alert-soft;
+  }
+
+  &__label {
+    font-size: 15px;
+    gap: $gap;
+    border-radius: 999px;
+    border: none;
+  }
+
+  &__title {
+    gap: 6px;
+    padding: 8px $gap;
+    border-radius: $radius;
+    margin: 0;
+  }
+
+  &__icon {
+    color: $text;
+    font-size: 15px;
+    display: grid;
+    border-radius: 999px;
+  }
+
+  &--wide {
+    font-size: 15px;
+    border: none;
+    background: #fff;
+  }
+
+  &--disabled {
+    display: block;
+    padding: 4px 8px;
+    color: $alert;
+  }
+}
+
+.woh-incident {
+  font-size: 13px;
+  padding: $gap;
+  color: $alert;
+  font-weight: 600;
+  margin: 0 0 $gap;
+
+  &__footer {
+    background: $alert-soft;
+    color: #fff;
+    border: none;
+    gap: 6px;
+  }
+
+  &__row {
+    padding: 4px 8px;
+    border: 2px solid $alert;
+    display: block;
+    color: #fff;
+  }
+
+  &__actions {
+    border-radius: 999px;
+    margin: 0 0 $gap;
+    padding: 8px $gap;
+    border: 2px solid $alert;
+  }
+
+  &__icon {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    color: $text;
+  }
+
+  &__header {
+    display: grid;
+    border-radius: 999px;
+    background: $alert-soft;
+    border: none;
+  }
+
+  &__meta {
+    display: block;
+    margin: 0 0 $gap;
+    gap: 6px;
+    background: $alert;
+  }
+
+  &__hint {
+    gap: $gap;
+    font-weight: 700;
+    border: none;
+    color: $text;
+  }
+
+  &__badge {
+    border-radius: $radius;
+    gap: 6px;
+    color: $alert;
+    padding: 8px $gap;
+  }
+
+  &__cell {
+    display: grid;
+    font-size: 13px;
+    padding: 4px 8px;
+    border: 2px solid $alert;
+  }
+
+  &__label {
+    font-weight: 600;
+    gap: 6px;
+    color: $text;
+    display: block;
+  }
+
+  &--compact {
+    font-size: 15px;
+    padding: $gap;
+    border: none;
+  }
+
+  &--dense {
+    padding: $gap;
+    border: 2px solid $alert;
+    gap: $gap;
+  }
+}
+
+.woh-triage {
+  font-weight: 600;
+  border-radius: 999px;
+  display: block;
+  color: $alert;
+  padding: 4px 8px;
+
+  &__icon {
+    background: #fff;
+    display: flex;
+    margin: 0;
+    color: #fff;
+  }
+
+  &__footer {
+    background: #fff;
+    padding: 8px $gap;
+    display: block;
+    margin: 0;
+  }
+
+  &__label {
+    gap: $gap;
+    border-radius: $radius;
+    display: flex;
+    color: $text;
+  }
+
+  &__subtitle {
+    display: block;
+    background: #fff;
+    border: 1px solid $border;
+    font-weight: 600;
+  }
+
+  &__value {
+    margin: 0;
+    font-weight: 700;
+    border-radius: 999px;
+    border: none;
+  }
+
+  &__row {
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    border-radius: 999px;
+  }
+
+  &__badge {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 4px 8px;
+    background: $alert-soft;
+  }
+
+  &__title {
+    color: $text;
+    border: none;
+    display: grid;
+    font-weight: 600;
+  }
+
+  &__body {
+    font-size: 13px;
+    gap: $gap;
+    color: $text;
+    padding: 4px 8px;
+  }
+
+  &__hint {
+    color: #fff;
+    font-size: 18px;
+    padding: 8px $gap;
+    border-radius: 999px;
+  }
+
+  &--late {
+    border-radius: $radius;
+    display: flex;
+    font-weight: 700;
+  }
+
+  &--disabled {
+    margin: 0 0 $gap;
+    display: grid;
+    font-weight: 600;
+  }
+}
+
+.woh-callout {
+  color: #fff;
+  border: none;
+  border-radius: $radius;
+  font-size: 13px;
+  padding: 8px $gap;
+
+  &__meta {
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: $alert;
+  }
+
+  &__title {
+    border: none;
+    margin: 0 0 $gap;
+    gap: $gap;
+    color: #fff;
+  }
+
+  &__hint {
+    color: $text;
+    font-weight: 700;
+    border-radius: $radius;
+    gap: $gap;
+  }
+
+  &__row {
+    color: #fff;
+    padding: 8px $gap;
+    margin: 0 0 $gap;
+    border: 1px solid $border;
+  }
+
+  &__footer {
+    font-size: 13px;
+    border: 2px solid $alert;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  &__actions {
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    border: none;
+  }
+
+  &__header {
+    display: block;
+    background: $alert-soft;
+    color: $alert;
+    margin: 0;
+  }
+
+  &__badge {
+    color: $text;
+    font-weight: 700;
+    gap: $gap;
+    padding: 4px 8px;
+  }
+
+  &__label {
+    gap: 6px;
+    font-weight: 600;
+    color: #fff;
+    border: none;
+  }
+
+  &__value {
+    font-weight: 700;
+    display: flex;
+    gap: $gap;
+    margin: 0 0 $gap;
+  }
+
+  &--active {
+    padding: $gap;
+    border-radius: 999px;
+    border: none;
+  }
+
+  &--wide {
+    border-radius: 999px;
+    display: block;
+    background: $alert-soft;
+  }
+}
+
+.woh-hazard {
+  border: none;
+  margin: 0;
+  display: flex;
+  background: $alert-soft;
+  font-size: 18px;
+
+  &__row {
+    background: $alert-soft;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  &__cell {
+    gap: $gap;
+    border-radius: $radius;
+    margin: 0;
+    border: none;
+  }
+
+  &__icon {
+    gap: $gap;
+    color: $alert;
+    display: block;
+    background: $alert-soft;
+  }
+
+  &__hint {
+    border: 1px solid $border;
+    gap: 6px;
+    margin: 0 0 $gap;
+    border-radius: 999px;
+  }
+
+  &__label {
+    background: $alert-soft;
+    font-weight: 700;
+    margin: 0 0 $gap;
+    border-radius: 999px;
+  }
+
+  &__meta {
+    color: $text;
+    border-radius: 999px;
+    padding: 4px 8px;
+    margin: 0 0 $gap;
+  }
+
+  &__body {
+    color: $alert;
+    border-radius: 999px;
+    background: $alert;
+    font-size: 15px;
+  }
+
+  &__value {
+    margin: 0;
+    display: grid;
+    padding: $gap;
+    font-size: 13px;
+  }
+
+  &__badge {
+    border-radius: $radius;
+    border: none;
+    background: #fff;
+    font-size: 15px;
+  }
+
+  &__header {
+    gap: 6px;
+    font-size: 15px;
+    border-radius: $radius;
+    background: #fff;
+  }
+
+  &--highlight {
+    display: grid;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  &--error {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+.woh-evacuation {
+  margin: 0 0 $gap;
+  gap: 6px;
+  border-radius: $radius;
+  font-size: 18px;
+  color: $alert;
+
+  &__label {
+    margin: 0;
+    border: 2px solid $alert;
+    border-radius: $radius;
+    color: #fff;
+  }
+
+  &__meta {
+    border: 1px solid $border;
+    display: flex;
+    color: $alert;
+    border-radius: 999px;
+  }
+
+  &__cell {
+    font-weight: 600;
+    color: #fff;
+    display: block;
+    gap: $gap;
+  }
+
+  &__header {
+    padding: $gap;
+    border: none;
+    margin: 0 0 $gap;
+    font-weight: 600;
+  }
+
+  &__icon {
+    padding: 8px $gap;
+    color: #fff;
+    border-radius: 999px;
+    display: grid;
+  }
+
+  &__title {
+    margin: 0 0 $gap;
+    border-radius: 999px;
+    border: 1px solid $border;
+    background: $alert-soft;
+  }
+
+  &__hint {
+    font-weight: 600;
+    margin: 0 0 $gap;
+    background: $alert;
+    display: grid;
+  }
+
+  &__value {
+    font-weight: 600;
+    margin: 0 0 $gap;
+    font-size: 15px;
+    background: $alert;
+  }
+
+  &__actions {
+    display: flex;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  &__row {
+    margin: 0 0 $gap;
+    font-size: 13px;
+    border-radius: $radius;
+    color: $alert;
+  }
+
+  &--late {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 4px 8px;
+  }
+
+  &--highlight {
+    gap: $gap;
+    display: flex;
+    border: 2px solid $alert;
+  }
+}
+
+.woh-isolation {
+  color: $alert;
+  padding: 8px $gap;
+  margin: 0 0 $gap;
+  display: block;
+  font-weight: 600;
+
+  &__label {
+    background: $alert;
+    gap: $gap;
+    padding: 4px 8px;
+    border: 2px solid $alert;
+  }
+
+  &__icon {
+    border: none;
+    color: $alert;
+    border-radius: 999px;
+    margin: 0;
+  }
+
+  &__body {
+    color: $alert;
+    padding: 4px 8px;
+    border: 1px solid $border;
+    background: $alert-soft;
+  }
+
+  &__header {
+    font-weight: 700;
+    gap: $gap;
+    border-radius: $radius;
+    background: $alert-soft;
+  }
+
+  &__footer {
+    padding: 4px 8px;
+    border: 1px solid $border;
+    border-radius: 999px;
+    font-size: 18px;
+  }
+
+  &__hint {
+    font-weight: 700;
+    display: block;
+    margin: 0;
+    border-radius: 999px;
+  }
+
+  &__title {
+    font-size: 18px;
+    border-radius: 999px;
+    display: block;
+    color: #fff;
+  }
+
+  &__value {
+    border: none;
+    font-size: 18px;
+    margin: 0;
+    border-radius: 999px;
+  }
+
+  &__subtitle {
+    border-radius: $radius;
+    font-weight: 700;
+    padding: 8px $gap;
+    display: grid;
+  }
+
+  &__actions {
+    border: none;
+    display: block;
+    gap: 6px;
+    border-radius: $radius;
+  }
+
+  &--dense {
+    padding: 4px 8px;
+    border: 1px solid $border;
+    font-weight: 600;
+  }
+
+  &--disabled {
+    display: grid;
+    border: 1px solid $border;
+    border-radius: $radius;
+  }
+}
+
+.woh-photo-strip {
+  color: $text;
+  font-weight: 700;
+  border-radius: $radius;
+  margin: 0 0 $gap;
+  background: #fff;
+
+  &__actions {
+    gap: 6px;
+    color: #fff;
+    padding: $gap;
+    display: block;
+  }
+
+  &__icon {
+    background: #fff;
+    display: flex;
+    margin: 0;
+    border-radius: 999px;
+  }
+
+  &__body {
+    font-weight: 700;
+    gap: $gap;
+    border-radius: $radius;
+    background: $alert;
+  }
+
+  &__subtitle {
+    color: $alert;
+    display: flex;
+    gap: 6px;
+    background: #fff;
+  }
+
+  &__label {
+    font-weight: 700;
+    padding: 4px 8px;
+    font-size: 15px;
+    color: $alert;
+  }
+
+  &__header {
+    color: #fff;
+    border-radius: 999px;
+    font-weight: 700;
+    display: grid;
+  }
+
+  &__meta {
+    padding: 8px $gap;
+    display: flex;
+    border: 1px solid $border;
+    color: $alert;
+  }
+
+  &__cell {
+    margin: 0;
+    border-radius: 999px;
+    font-weight: 600;
+    border: none;
+  }
+
+  &__badge {
+    font-weight: 600;
+    margin: 0 0 $gap;
+    display: grid;
+    border: none;
+  }
+
+  &__hint {
+    border: 1px solid $border;
+    background: $alert-soft;
+    padding: 8px $gap;
+    font-weight: 600;
+  }
+
+  &--compact {
+    border-radius: $radius;
+    border: 1px solid $border;
+    font-weight: 700;
+  }
+
+  &--dense {
+    gap: 6px;
+    margin: 0;
+    padding: 8px $gap;
+  }
+}
+
+.woh-contact-card {
+  font-size: 13px;
+  display: block;
+  border: none;
+  font-weight: 600;
+  margin: 0;
+
+  &__cell {
+    border: 1px solid $border;
+    padding: 8px $gap;
+    display: block;
+    margin: 0;
+  }
+
+  &__row {
+    padding: 4px 8px;
+    border: 2px solid $alert;
+    gap: $gap;
+    margin: 0 0 $gap;
+  }
+
+  &__hint {
+    font-weight: 600;
+    padding: $gap;
+    display: flex;
+    background: $alert-soft;
+  }
+
+  &__actions {
+    border-radius: $radius;
+    color: $text;
+    margin: 0 0 $gap;
+    font-weight: 600;
+  }
+
+  &__icon {
+    padding: 4px 8px;
+    margin: 0;
+    display: flex;
+    color: #fff;
+  }
+
+  &__body {
+    background: #fff;
+    gap: 6px;
+    border: none;
+    display: block;
+  }
+
+  &__label {
+    display: flex;
+    border-radius: 999px;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  &__value {
+    margin: 0;
+    font-size: 18px;
+    background: #fff;
+    color: #fff;
+  }
+
+  &__badge {
+    font-weight: 600;
+    background: $alert;
+    border: none;
+    font-size: 15px;
+  }
+
+  &__header {
+    font-size: 15px;
+    gap: $gap;
+    border-radius: 999px;
+    border: 2px solid $alert;
+  }
+
+  &--active {
+    font-size: 18px;
+    padding: 4px 8px;
+    color: $alert;
+  }
+
+  &--muted {
+    gap: 6px;
+    padding: $gap;
+    border-radius: 999px;
+  }
+}
+
+.woh-timeline-alert {
+  background: $alert;
+  margin: 0 0 $gap;
+  padding: $gap;
+  color: $alert;
+  gap: 6px;
+
+  &__footer {
+    font-size: 13px;
+    background: $alert;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  &__hint {
+    gap: $gap;
+    border-radius: $radius;
+    display: grid;
+    background: $alert;
+  }
+
+  &__cell {
+    border: none;
+    background: $alert-soft;
+    font-size: 13px;
+    border-radius: $radius;
+  }
+
+  &__icon {
+    color: $alert;
+    border: 1px solid $border;
+    font-size: 15px;
+    padding: 4px 8px;
+  }
+
+  &__header {
+    padding: 4px 8px;
+    display: grid;
+    margin: 0 0 $gap;
+    font-weight: 700;
+  }
+
+  &__row {
+    border: 1px solid $border;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  &__actions {
+    color: #fff;
+    border-radius: 999px;
+    font-size: 18px;
+    border: none;
+  }
+
+  &__body {
+    display: block;
+    gap: 6px;
+    font-weight: 600;
+    padding: 4px 8px;
+  }
+
+  &__meta {
+    background: #fff;
+    color: #fff;
+    margin: 0 0 $gap;
+    border: 1px solid $border;
+  }
+
+  &__badge {
+    padding: 4px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: $radius;
+  }
+
+  &--print {
+    font-size: 13px;
+    gap: 6px;
+    font-weight: 700;
+  }
+
+  &--wide {
+    font-weight: 600;
+    border-radius: $radius;
+    gap: 6px;
+  }
+}
+
+.woh-escalation {
+  margin: 0;
+  gap: $gap;
+  border-radius: $radius;
+  font-weight: 700;
+  display: flex;
+
+  &__cell {
+    border: 1px solid $border;
+    background: $alert;
+    gap: 6px;
+    padding: $gap;
+  }
+
+  &__title {
+    font-size: 15px;
+    margin: 0 0 $gap;
+    padding: 8px $gap;
+    color: #fff;
+  }
+
+  &__body {
+    margin: 0 0 $gap;
+    border-radius: $radius;
+    border: none;
+    color: $text;
+  }
+
+  &__hint {
+    font-size: 18px;
+    gap: 6px;
+    margin: 0;
+    border-radius: 999px;
+  }
+
+  &__actions {
+    color: $text;
+    background: $alert;
+    gap: 6px;
+    border: 1px solid $border;
+  }
+
+  &__icon {
+    padding: $gap;
+    font-weight: 700;
+    background: #fff;
+    gap: 6px;
+  }
+
+  &__badge {
+    padding: 8px $gap;
+    border-radius: $radius;
+    color: $alert;
+    font-weight: 600;
+  }
+
+  &__subtitle {
+    font-size: 15px;
+    border: none;
+    gap: $gap;
+    font-weight: 600;
+  }
+
+  &__footer {
+    font-weight: 600;
+    padding: 8px $gap;
+    gap: 6px;
+    margin: 0;
+  }
+
+  &__row {
+    display: block;
+    gap: $gap;
+    font-weight: 600;
+    background: $alert-soft;
+  }
+
+  &--dense {
+    border-radius: 999px;
+    border: none;
+    gap: 6px;
+  }
+
+  &--wide {
+    border: 2px solid $alert;
+    font-size: 15px;
+    border-radius: 999px;
+  }
+}
+
+.woh-on-call {
+  border-radius: $radius;
+  background: #fff;
+  color: #fff;
+  gap: 6px;
+  font-size: 18px;
+
+  &__meta {
+    gap: 6px;
+    display: block;
+    background: $alert-soft;
+    font-weight: 600;
+  }
+
+  &__body {
+    display: grid;
+    color: #fff;
+    margin: 0 0 $gap;
+    border-radius: 999px;
+  }
+
+  &__value {
+    border: none;
+    gap: 6px;
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+
+  &__icon {
+    display: flex;
+    padding: 4px 8px;
+    background: #fff;
+    border: 2px solid $alert;
+  }
+
+  &__cell {
+    border-radius: $radius;
+    background: $alert-soft;
+    display: grid;
+    font-size: 18px;
+  }
+
+  &__title {
+    background: #fff;
+    display: block;
+    font-weight: 600;
+    gap: $gap;
+  }
+
+  &__label {
+    color: $alert;
+    gap: 6px;
+    margin: 0 0 $gap;
+    padding: 4px 8px;
+  }
+
+  &__subtitle {
+    padding: $gap;
+    border: 1px solid $border;
+    gap: 6px;
+    font-size: 15px;
+  }
+
+  &__actions {
+    font-weight: 700;
+    border-radius: 999px;
+    background: $alert-soft;
+    font-size: 18px;
+  }
+
+  &__footer {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    padding: 4px 8px;
+  }
+
+  &--dense {
+    padding: $gap;
+    display: block;
+    font-weight: 600;
+  }
+
+  &--disabled {
+    border: 2px solid $alert;
+    display: flex;
+    padding: $gap;
+  }
+}
+
+.woh-banner {
+  margin: 0;
+  color: $text;
+  padding: $gap;
+  border: none;
+  border-radius: 999px;
+
+  &__body {
+    margin: 0 0 $gap;
+    display: block;
+    padding: 8px $gap;
+    font-weight: 600;
+  }
+
+  &__footer {
+    margin: 0 0 $gap;
+    border: 1px solid $border;
+    gap: 6px;
+    display: block;
+  }
+
+  &__subtitle {
+    background: $alert-soft;
+    gap: 6px;
+    display: flex;
+    font-weight: 700;
+  }
+
+  &__badge {
+    display: block;
+    color: #fff;
+    background: #fff;
+    margin: 0;
+  }
+
+  &__hint {
+    font-weight: 700;
+    color: $text;
+    display: block;
+    border: none;
+  }
+
+  &__actions {
+    color: #fff;
+    margin: 0;
+    gap: 6px;
+    padding: $gap;
+  }
+
+  &__row {
+    background: $alert;
+    padding: 8px $gap;
+    border: none;
+    font-size: 13px;
+  }
+
+  &__meta {
+    margin: 0 0 $gap;
+    gap: $gap;
+    font-weight: 700;
+    border-radius: $radius;
+  }
+
+  &__header {
+    background: $alert;
+    gap: $gap;
+    font-size: 18px;
+    border: 2px solid $alert;
+  }
+
+  &__value {
+    color: $text;
+    font-weight: 700;
+    background: $alert;
+    border: 1px solid $border;
+  }
+
+  &--wide {
+    display: flex;
+    border: 2px solid $alert;
+    padding: $gap;
+  }
+
+  &--highlight {
+    font-weight: 700;
+    padding: $gap;
+    margin: 0;
+  }
+}
+
+.woh-checklist {
+  gap: $gap;
+  border-radius: 999px;
+  border: none;
+  background: $alert;
+  font-size: 18px;
+
+  &__body {
+    display: block;
+    border: 2px solid $alert;
+    background: $alert;
+    border-radius: $radius;
+  }
+
+  &__title {
+    border-radius: 999px;
+    margin: 0 0 $gap;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  &__label {
+    margin: 0;
+    font-size: 13px;
+    border-radius: 999px;
+    gap: 6px;
+  }
+
+  &__value {
+    font-size: 13px;
+    background: #fff;
+    font-weight: 700;
+    color: $alert;
+  }
+
+  &__hint {
+    display: block;
+    font-weight: 600;
+    gap: 6px;
+    border-radius: $radius;
+  }
+
+  &__subtitle {
+    border: 1px solid $border;
+    background: #fff;
+    gap: $gap;
+    border-radius: 999px;
+  }
+
+  &__meta {
+    font-size: 18px;
+    display: flex;
+    border-radius: $radius;
+    margin: 0 0 $gap;
+  }
+
+  &__cell {
+    background: #fff;
+    padding: 4px 8px;
+    color: $text;
+    display: grid;
+  }
+
+  &__header {
+    padding: $gap;
+    border: 1px solid $border;
+    font-weight: 700;
+    display: flex;
+  }
+
+  &__footer {
+    border-radius: 999px;
+    margin: 0 0 $gap;
+    border: 2px solid $alert;
+    gap: $gap;
+  }
+
+  &--active {
+    font-weight: 700;
+    gap: $gap;
+    border: none;
+  }
+
+  &--print {
+    border-radius: 999px;
+    border: 2px solid $alert;
+    background: #fff;
+  }
+}
+
+.woh-signature {
+  background: $alert-soft;
+  font-weight: 700;
+  border: none;
+  font-size: 15px;
+  padding: 4px 8px;
+
+  &__cell {
+    gap: $gap;
+    border: none;
+    margin: 0;
+    background: $alert;
+  }
+
+  &__badge {
+    border-radius: $radius;
+    background: $alert-soft;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  &__label {
+    border: none;
+    gap: $gap;
+    padding: 4px 8px;
+    display: block;
+  }
+
+  &__row {
+    font-weight: 600;
+    display: block;
+    font-size: 13px;
+    background: $alert;
+  }
+
+  &__meta {
+    padding: $gap;
+    font-size: 18px;
+    color: $text;
+    margin: 0;
+  }
+
+  &__header {
+    font-weight: 700;
+    display: grid;
+    margin: 0;
+    color: $alert;
+  }
+
+  &__value {
+    padding: $gap;
+    background: $alert;
+    border-radius: $radius;
+    display: flex;
+  }
+
+  &__icon {
+    border: 1px solid $border;
+    background: #fff;
+    margin: 0;
+    padding: 4px 8px;
+  }
+
+  &__title {
+    margin: 0;
+    border: 1px solid $border;
+    font-size: 15px;
+    border-radius: 999px;
+  }
+
+  &__body {
+    display: block;
+    gap: $gap;
+    border: 2px solid $alert;
+    background: $alert;
+  }
+
+  &--print {
+    border-radius: 999px;
+    border: none;
+    gap: 6px;
+  }
+
+  &--wide {
+    border-radius: $radius;
+    gap: $gap;
+    border: 2px solid $alert;
+  }
+}
+
+.woh-witness {
+  gap: 6px;
+  margin: 0;
+  border-radius: 999px;
+  padding: $gap;
+  font-weight: 700;
+
+  &__header {
+    margin: 0 0 $gap;
+    border-radius: $radius;
+    font-size: 18px;
+    display: grid;
+  }
+
+  &__title {
+    font-size: 15px;
+    border-radius: 999px;
+    border: 1px solid $border;
+    background: $alert;
+  }
+
+  &__meta {
+    gap: 6px;
+    padding: 4px 8px;
+    color: $alert;
+    display: block;
+  }
+
+  &__footer {
+    border-radius: 999px;
+    margin: 0;
+    gap: $gap;
+    padding: 4px 8px;
+  }
+
+  &__body {
+    display: block;
+    padding: $gap;
+    gap: 6px;
+    margin: 0;
+  }
+
+  &__cell {
+    background: #fff;
+    color: #fff;
+    border-radius: 999px;
+    margin: 0;
+  }
+
+  &__subtitle {
+    font-weight: 600;
+    border-radius: $radius;
+    background: $alert-soft;
+    font-size: 15px;
+  }
+
+  &__value {
+    border: 1px solid $border;
+    font-size: 18px;
+    color: $text;
+    margin: 0;
+  }
+
+  &__actions {
+    font-size: 18px;
+    padding: $gap;
+    background: $alert-soft;
+    font-weight: 700;
+  }
+
+  &__label {
+    display: block;
+    background: #fff;
+    gap: $gap;
+    padding: $gap;
+  }
+
+  &--error {
+    margin: 0 0 $gap;
+    background: $alert-soft;
+    border: 1px solid $border;
+  }
+
+  &--late {
+    color: $text;
+    background: $alert-soft;
+    font-weight: 700;
+  }
+}
+
+.woh-isolation-point {
+  border: 1px solid $border;
+  gap: $gap;
+  padding: $gap;
+  margin: 0;
+  border-radius: 999px;
+
+  &__cell {
+    padding: $gap;
+    display: block;
+    border: 1px solid $border;
+    font-size: 15px;
+  }
+
+  &__label {
+    border: none;
+    border-radius: $radius;
+    background: $alert-soft;
+    display: flex;
+  }
+
+  &__icon {
+    border: 2px solid $alert;
+    background: $alert;
+    padding: $gap;
+    margin: 0;
+  }
+
+  &__header {
+    border: 2px solid $alert;
+    padding: $gap;
+    margin: 0;
+    font-size: 18px;
+  }
+
+  &__badge {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    padding: $gap;
+  }
+
+  &__row {
+    font-size: 15px;
+    border: none;
+    padding: 4px 8px;
+    display: grid;
+  }
+
+  &__actions {
+    margin: 0;
+    gap: $gap;
+    border: 2px solid $alert;
+    color: #fff;
+  }
+
+  &__value {
+    gap: 6px;
+    background: $alert-soft;
+    margin: 0 0 $gap;
+    border-radius: 999px;
+  }
+
+  &__hint {
+    border-radius: $radius;
+    color: $alert;
+    font-weight: 600;
+    display: grid;
+  }
+
+  &__footer {
+    margin: 0;
+    font-size: 18px;
+    color: $alert;
+    display: grid;
+  }
+
+  &--print {
+    font-size: 15px;
+    border-radius: 999px;
+    border: none;
+  }
+
+  &--muted {
+    color: $text;
+    padding: 4px 8px;
+    font-size: 18px;
+  }
+}
+
+.woh-muster {
+  font-weight: 600;
+  border: 2px solid $alert;
+  border-radius: 999px;
+  padding: 8px $gap;
+  display: grid;
+
+  &__value {
+    margin: 0 0 $gap;
+    font-weight: 600;
+    color: #fff;
+    border: 1px solid $border;
+  }
+
+  &__actions {
+    border-radius: 999px;
+    gap: 6px;
+    color: $alert;
+    background: $alert;
+  }
+
+  &__body {
+    border: 1px solid $border;
+    gap: 6px;
+    background: $alert-soft;
+    border-radius: $radius;
+  }
+
+  &__icon {
+    font-size: 13px;
+    margin: 0;
+    padding: $gap;
+    background: $alert-soft;
+  }
+
+  &__footer {
+    display: flex;
+    gap: 6px;
+    font-weight: 700;
+    margin: 0 0 $gap;
+  }
+
+  &__hint {
+    padding: 4px 8px;
+    color: #fff;
+    margin: 0 0 $gap;
+    font-size: 13px;
+  }
+
+  &__cell {
+    margin: 0;
+    gap: $gap;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  &__row {
+    gap: $gap;
+    font-weight: 600;
+    border-radius: $radius;
+    font-size: 18px;
+  }
+
+  &__meta {
+    padding: $gap;
+    color: $alert;
+    border-radius: 999px;
+    background: $alert-soft;
+  }
+
+  &__badge {
+    margin: 0;
+    background: #fff;
+    border: 2px solid $alert;
+    gap: 6px;
+  }
+
+  &--highlight {
+    gap: $gap;
+    border: 1px solid $border;
+    font-weight: 700;
+  }
+
+  &--disabled {
+    color: #fff;
+    border: none;
+    padding: $gap;
+  }
+}
+
+.woh-first-aid {
+  gap: 6px;
+  font-weight: 600;
+  border-radius: 999px;
+  color: #fff;
+  background: $alert;
+
+  &__cell {
+    gap: $gap;
+    margin: 0;
+    color: $text;
+    font-weight: 600;
+  }
+
+  &__row {
+    margin: 0;
+    border-radius: $radius;
+    font-size: 13px;
+    display: flex;
+  }
+
+  &__meta {
+    gap: 6px;
+    display: flex;
+    border: 2px solid $alert;
+    color: $text;
+  }
+
+  &__value {
+    padding: 4px 8px;
+    border-radius: $radius;
+    font-size: 13px;
+    border: none;
+  }
+
+  &__badge {
+    font-size: 15px;
+    padding: 4px 8px;
+    border-radius: $radius;
+    color: $text;
+  }
+
+  &__icon {
+    font-size: 15px;
+    font-weight: 700;
+    padding: $gap;
+    margin: 0 0 $gap;
+  }
+
+  &__label {
+    font-weight: 600;
+    font-size: 13px;
+    padding: $gap;
+    background: $alert-soft;
+  }
+
+  &__header {
+    display: block;
+    color: $text;
+    font-size: 15px;
+    padding: 8px $gap;
+  }
+
+  &__subtitle {
+    background: $alert;
+    font-size: 15px;
+    color: $alert;
+    border-radius: $radius;
+  }
+
+  &__body {
+    font-weight: 700;
+    display: grid;
+    padding: 4px 8px;
+    border: 1px solid $border;
+  }
+
+  &--late {
+    font-size: 13px;
+    border: none;
+    background: $alert;
+  }
+
+  &--highlight {
+    font-weight: 700;
+    margin: 0 0 $gap;
+    background: $alert-soft;
+  }
+}
+
+.woh-spill {
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  gap: $gap;
+  border: none;
+
+  &__title {
+    border: 1px solid $border;
+    color: $alert;
+    background: $alert-soft;
+    display: flex;
+  }
+
+  &__hint {
+    color: #fff;
+    border: 1px solid $border;
+    margin: 0;
+    display: grid;
+  }
+
+  &__icon {
+    padding: 4px 8px;
+    background: #fff;
+    font-weight: 700;
+    gap: $gap;
+  }
+
+  &__cell {
+    border-radius: $radius;
+    padding: 4px 8px;
+    font-weight: 700;
+    gap: $gap;
+  }
+
+  &__row {
+    font-size: 13px;
+    color: $text;
+    margin: 0 0 $gap;
+    padding: 4px 8px;
+  }
+
+  &__body {
+    padding: 4px 8px;
+    color: #fff;
+    font-weight: 600;
+    border-radius: $radius;
+  }
+
+  &__actions {
+    background: #fff;
+    padding: 4px 8px;
+    display: block;
+    font-weight: 600;
+  }
+
+  &__badge {
+    font-size: 13px;
+    border-radius: 999px;
+    display: block;
+    padding: $gap;
+  }
+
+  &__value {
+    display: block;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  &__meta {
+    border-radius: 999px;
+    font-size: 18px;
+    display: flex;
+    color: #fff;
+  }
+
+  &--dense {
+    font-weight: 600;
+    font-size: 18px;
+    border-radius: 999px;
+  }
+
+  &--error {
+    font-size: 18px;
+    background: $alert;
+    border: 2px solid $alert;
+  }
+}

@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+
+workorderhub:
+  ui-origin: https://preprod.sharepoint.workorderhub.test
+  parts-service-url: http://parts-service.preprod.internal:8090
+
+logging:
+  level:
+    com.workorderhub: INFO

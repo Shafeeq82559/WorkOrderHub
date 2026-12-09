@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: workorder-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+workorderhub:
+  ui-origin: http://localhost:4321
+  parts-service-url: http://localhost:8090
+  parts-service-token: ${PARTS_SERVICE_TOKEN:}
+  finance-approver: finance.approvals@workorderhub.test
+
+logging:
+  level:
+    com.workorderhub: INFO

@@ -1,0 +1,2242 @@
+openapi: 3.0.3
+info:
+  title: WorkOrderHub work order service
+  version: 1.4.0
+  description: Work orders, approvals, invoices and reports. All calls need the X-User-Email header.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/customers:
+    get:
+      tags: [Customer]
+      summary: List customers
+      operationId: listCustomers
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Customer'
+    post:
+      tags: [Customer]
+      summary: Create Customer
+      operationId: createCustomer
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Customer'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/customers/{id}:
+    get:
+      tags: [Customer]
+      summary: Get one Customer
+      operationId: getCustomer
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/sites:
+    get:
+      tags: [Site]
+      summary: List sites
+      operationId: listSites
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Site'
+    post:
+      tags: [Site]
+      summary: Create Site
+      operationId: createSite
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Site'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/sites/{id}:
+    get:
+      tags: [Site]
+      summary: Get one Site
+      operationId: getSite
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/assets:
+    get:
+      tags: [Asset]
+      summary: List assets
+      operationId: listAssets
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Asset'
+    post:
+      tags: [Asset]
+      summary: Create Asset
+      operationId: createAsset
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Asset'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/assets/{id}:
+    get:
+      tags: [Asset]
+      summary: Get one Asset
+      operationId: getAsset
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/technicians:
+    get:
+      tags: [Technician]
+      summary: List technicians
+      operationId: listTechnicians
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Technician'
+    post:
+      tags: [Technician]
+      summary: Create Technician
+      operationId: createTechnician
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Technician'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Technician'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/technicians/{id}:
+    get:
+      tags: [Technician]
+      summary: Get one Technician
+      operationId: getTechnician
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Technician'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/rate-cards:
+    get:
+      tags: [RateCard]
+      summary: List rate-cards
+      operationId: listRateCards
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RateCard'
+    post:
+      tags: [RateCard]
+      summary: Create RateCard
+      operationId: createRateCard
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateCard'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCard'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/rate-cards/{id}:
+    get:
+      tags: [RateCard]
+      summary: Get one RateCard
+      operationId: getRateCard
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateCard'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/work-orders:
+    get:
+      tags: [WorkOrder]
+      summary: List work-orders
+      operationId: listWorkOrders
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkOrder'
+    post:
+      tags: [WorkOrder]
+      summary: Create WorkOrder
+      operationId: createWorkOrder
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkOrder'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/work-orders/{id}:
+    get:
+      tags: [WorkOrder]
+      summary: Get one WorkOrder
+      operationId: getWorkOrder
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/approvals:
+    get:
+      tags: [Approval]
+      summary: List approvals
+      operationId: listApprovals
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Approval'
+    post:
+      tags: [Approval]
+      summary: Create Approval
+      operationId: createApproval
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Approval'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/approvals/{id}:
+    get:
+      tags: [Approval]
+      summary: Get one Approval
+      operationId: getApproval
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/invoices:
+    get:
+      tags: [Invoice]
+      summary: List invoices
+      operationId: listInvoices
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+    post:
+      tags: [Invoice]
+      summary: Create Invoice
+      operationId: createInvoice
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/invoices/{id}:
+    get:
+      tags: [Invoice]
+      summary: Get one Invoice
+      operationId: getInvoice
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/notifications:
+    get:
+      tags: [Notification]
+      summary: List notifications
+      operationId: listNotifications
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+    post:
+      tags: [Notification]
+      summary: Create Notification
+      operationId: createNotification
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Notification'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/notifications/{id}:
+    get:
+      tags: [Notification]
+      summary: Get one Notification
+      operationId: getNotification
+      parameters:
+        - $ref: '#/components/parameters/UserEmail'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    UserEmail:
+      name: X-User-Email
+      in: header
+      required: true
+      schema:
+        type: string
+        format: email
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationFailed:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        timestamp:
+          type: string
+        status:
+          type: integer
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+    Customer:
+      type: object
+      description: Row of customers
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        name:
+          type: string
+          nullable: true
+        accountCode:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        legalName:
+          type: string
+          nullable: true
+        vatNumber:
+          type: string
+          nullable: true
+        billingEmail:
+          type: string
+          nullable: true
+        billingAddress:
+          type: string
+          nullable: true
+        paymentTermsDays:
+          type: integer
+          format: int64
+          nullable: true
+        creditLimit:
+          type: number
+          format: decimal
+          nullable: true
+        accountManager:
+          type: string
+          nullable: true
+        sector:
+          type: string
+          nullable: true
+        contractStart:
+          type: string
+          format: date
+          nullable: true
+        contractEnd:
+          type: string
+          format: date
+          nullable: true
+        slaTier:
+          type: string
+          nullable: true
+        purchaseOrderRequired:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Site:
+      type: object
+      description: Row of sites
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        customerId:
+          type: integer
+          format: int64
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        addressLine:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        postcode:
+          type: string
+          nullable: true
+        siteManager:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        addressLine2:
+          type: string
+          nullable: true
+        county:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+          format: decimal
+          nullable: true
+        longitude:
+          type: number
+          format: decimal
+          nullable: true
+        floorArea:
+          type: number
+          format: decimal
+          nullable: true
+        buildingType:
+          type: string
+          nullable: true
+        openingHours:
+          type: string
+          nullable: true
+        accessNotes:
+          type: string
+          nullable: true
+        keyHolder:
+          type: string
+          nullable: true
+        keyHolderPhone:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        costCenterCode:
+          type: string
+          nullable: true
+        listedBuilding:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Asset:
+      type: object
+      description: Row of assets
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        siteId:
+          type: integer
+          format: int64
+          nullable: true
+        assetTag:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        manufacturer:
+          type: string
+          nullable: true
+        model:
+          type: string
+          nullable: true
+        serialNumber:
+          type: string
+          nullable: true
+        installedOn:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        locationInSite:
+          type: string
+          nullable: true
+        warrantyUntil:
+          type: string
+          format: date
+          nullable: true
+        lastServicedOn:
+          type: string
+          format: date
+          nullable: true
+        nextServiceDue:
+          type: string
+          format: date
+          nullable: true
+        serviceIntervalDays:
+          type: integer
+          format: int64
+          nullable: true
+        replacementCost:
+          type: number
+          format: decimal
+          nullable: true
+        criticality:
+          type: string
+          nullable: true
+        barcode:
+          type: string
+          nullable: true
+        parentAssetId:
+          type: integer
+          format: int64
+          nullable: true
+        refrigerantType:
+          type: string
+          nullable: true
+        capacity:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    WorkOrder:
+      type: object
+      description: Row of work_orders
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        orderNumber:
+          type: string
+          nullable: true
+        siteId:
+          type: integer
+          format: int64
+          nullable: true
+        assetId:
+          type: integer
+          format: int64
+          nullable: true
+        requesterEmail:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        priority:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        estimatedCost:
+          type: number
+          format: decimal
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+        costCenterCode:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        dueBy:
+          type: string
+          format: date-time
+          nullable: true
+        assignedTechnicianId:
+          type: integer
+          format: int64
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        subcategory:
+          type: string
+          nullable: true
+        locationInSite:
+          type: string
+          nullable: true
+        contactName:
+          type: string
+          nullable: true
+        contactPhone:
+          type: string
+          nullable: true
+        purchaseOrderNumber:
+          type: string
+          nullable: true
+        approvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        actualCost:
+          type: number
+          format: decimal
+          nullable: true
+        labourHours:
+          type: number
+          format: decimal
+          nullable: true
+        partsCost:
+          type: number
+          format: decimal
+          nullable: true
+        firstResponseAt:
+          type: string
+          format: date-time
+          nullable: true
+        slaBreached:
+          type: string
+          nullable: true
+        source:
+          type: string
+          nullable: true
+        parentWorkOrderId:
+          type: integer
+          format: int64
+          nullable: true
+        recurrenceRule:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    WorkOrderTask:
+      type: object
+      description: Row of work_order_tasks
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        workOrderId:
+          type: integer
+          format: int64
+          nullable: true
+        sequenceNo:
+          type: integer
+          format: int32
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        plannedMinutes:
+          type: integer
+          format: int32
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Technician:
+      type: object
+      description: Row of technicians
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        fullName:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        crewId:
+          type: integer
+          format: int64
+          nullable: true
+        hourlyRate:
+          type: number
+          format: decimal
+          nullable: true
+        homeRegion:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        mobile:
+          type: string
+          nullable: true
+        employeeNumber:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        vanRegistration:
+          type: string
+          nullable: true
+        drivingLicenceChecked:
+          type: string
+          format: date
+          nullable: true
+        supervisorEmail:
+          type: string
+          nullable: true
+        contractType:
+          type: string
+          nullable: true
+        payrollRef:
+          type: string
+          nullable: true
+        emergencyContact:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Crew:
+      type: object
+      description: Row of crews
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        name:
+          type: string
+          nullable: true
+        supervisorEmail:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        depotCode:
+          type: string
+          nullable: true
+        vanCount:
+          type: integer
+          format: int64
+          nullable: true
+        shiftPattern:
+          type: string
+          nullable: true
+        onCallRota:
+          type: string
+          nullable: true
+        costCenterCode:
+          type: string
+          nullable: true
+        createdOn:
+          type: string
+          format: date
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Skill:
+      type: object
+      description: Row of skills
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        technicianId:
+          type: integer
+          format: int64
+          nullable: true
+        code:
+          type: string
+          nullable: true
+        skillLevel:
+          type: integer
+          format: int32
+          nullable: true
+        certifiedUntil:
+          type: string
+          format: date
+          nullable: true
+        issuer:
+          type: string
+          nullable: true
+        certificateNumber:
+          type: string
+          nullable: true
+        evidenceUrl:
+          type: string
+          nullable: true
+        verifiedBy:
+          type: string
+          nullable: true
+        verifiedOn:
+          type: string
+          format: date
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    PartUsage:
+      type: object
+      description: Row of part_usages
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        workOrderId:
+          type: integer
+          format: int64
+          nullable: true
+        partSku:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+          format: int32
+          nullable: true
+        unitPrice:
+          type: number
+          format: decimal
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        warehouse:
+          type: string
+          nullable: true
+        reservationRef:
+          type: string
+          nullable: true
+        fittedBy:
+          type: string
+          nullable: true
+        fittedAt:
+          type: string
+          format: date-time
+          nullable: true
+        returnedQuantity:
+          type: integer
+          format: int64
+          nullable: true
+        costPrice:
+          type: number
+          format: decimal
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    TimeEntry:
+      type: object
+      description: Row of time_entries
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        workOrderId:
+          type: integer
+          format: int64
+          nullable: true
+        technicianId:
+          type: integer
+          format: int64
+          nullable: true
+        workDate:
+          type: string
+          format: date
+          nullable: true
+        hours:
+          type: number
+          format: decimal
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        startTime:
+          type: string
+          format: date-time
+          nullable: true
+        endTime:
+          type: string
+          format: date-time
+          nullable: true
+        travelMinutes:
+          type: integer
+          format: int64
+          nullable: true
+        entryType:
+          type: string
+          nullable: true
+        approvedBy:
+          type: string
+          nullable: true
+        approvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        mileage:
+          type: number
+          format: decimal
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Approval:
+      type: object
+      description: Row of approvals
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        workOrderId:
+          type: integer
+          format: int64
+          nullable: true
+        approvalLevel:
+          type: integer
+          format: int32
+          nullable: true
+        approverEmail:
+          type: string
+          nullable: true
+        decision:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+        requestedAt:
+          type: string
+          format: date-time
+          nullable: true
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        delegatedFrom:
+          type: string
+          nullable: true
+        dueBy:
+          type: string
+          format: date-time
+          nullable: true
+        reminderSentAt:
+          type: string
+          format: date-time
+          nullable: true
+        escalatedTo:
+          type: string
+          nullable: true
+        channel:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    ApprovalStep:
+      type: object
+      description: Row of approval_steps
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        approvalId:
+          type: integer
+          format: int64
+          nullable: true
+        stepNo:
+          type: integer
+          format: int32
+          nullable: true
+        roleName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        approverEmail:
+          type: string
+          nullable: true
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        dueBy:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Invoice:
+      type: object
+      description: Row of invoices
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        workOrderId:
+          type: integer
+          format: int64
+          nullable: true
+        invoiceNumber:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        labourTotal:
+          type: number
+          format: decimal
+          nullable: true
+        partsTotal:
+          type: number
+          format: decimal
+          nullable: true
+        taxTotal:
+          type: number
+          format: decimal
+          nullable: true
+        grandTotal:
+          type: number
+          format: decimal
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+        issuedOn:
+          type: string
+          format: date
+          nullable: true
+        costCenterCode:
+          type: string
+          nullable: true
+        dueOn:
+          type: string
+          format: date
+          nullable: true
+        paidOn:
+          type: string
+          format: date
+          nullable: true
+        paidAmount:
+          type: number
+          format: decimal
+          nullable: true
+        paymentMethod:
+          type: string
+          nullable: true
+        paymentReference:
+          type: string
+          nullable: true
+        customerId:
+          type: integer
+          format: int64
+          nullable: true
+        billingEmail:
+          type: string
+          nullable: true
+        purchaseOrderNumber:
+          type: string
+          nullable: true
+        creditNoteRef:
+          type: string
+          nullable: true
+        exportedAt:
+          type: string
+          format: date-time
+          nullable: true
+        ledgerCode:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    InvoiceLine:
+      type: object
+      description: Row of invoice_lines
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        invoiceId:
+          type: integer
+          format: int64
+          nullable: true
+        lineType:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        quantity:
+          type: number
+          format: decimal
+          nullable: true
+        unitAmount:
+          type: number
+          format: decimal
+          nullable: true
+        lineTotal:
+          type: number
+          format: decimal
+          nullable: true
+        taxCode:
+          type: string
+          nullable: true
+        taxAmount:
+          type: number
+          format: decimal
+          nullable: true
+        ledgerCode:
+          type: string
+          nullable: true
+        sourceRef:
+          type: string
+          nullable: true
+        sortOrder:
+          type: integer
+          format: int64
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    RateCard:
+      type: object
+      description: Row of rate_cards
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        region:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        hourlyRate:
+          type: number
+          format: decimal
+          nullable: true
+        calloutFee:
+          type: number
+          format: decimal
+          nullable: true
+        validFrom:
+          type: string
+          format: date
+          nullable: true
+        validTo:
+          type: string
+          format: date
+          nullable: true
+        weekendMultiplier:
+          type: number
+          format: decimal
+          nullable: true
+        nightMultiplier:
+          type: number
+          format: decimal
+          nullable: true
+        minimumChargeMinutes:
+          type: integer
+          format: int64
+          nullable: true
+        travelRate:
+          type: number
+          format: decimal
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+        approvedBy:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    CostCenter:
+      type: object
+      description: Row of cost_centers
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        code:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        ownerEmail:
+          type: string
+          nullable: true
+        budget:
+          type: number
+          format: decimal
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        financeContact:
+          type: string
+          nullable: true
+        budgetYear:
+          type: integer
+          format: int64
+          nullable: true
+        spentToDate:
+          type: number
+          format: decimal
+          nullable: true
+        parentCode:
+          type: string
+          nullable: true
+        ledgerCode:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Attachment:
+      type: object
+      description: Row of attachments
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        workOrderId:
+          type: integer
+          format: int64
+          nullable: true
+        fileName:
+          type: string
+          nullable: true
+        contentType:
+          type: string
+          nullable: true
+        sizeBytes:
+          type: integer
+          format: int64
+          nullable: true
+        storageKey:
+          type: string
+          nullable: true
+        uploadedBy:
+          type: string
+          nullable: true
+        uploadedAt:
+          type: string
+          format: date-time
+          nullable: true
+        checksum:
+          type: string
+          nullable: true
+        scanStatus:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true
+        thumbnailKey:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    AuditEvent:
+      type: object
+      description: Row of audit_events
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        entityType:
+          type: string
+          nullable: true
+        entityId:
+          type: integer
+          format: int64
+          nullable: true
+        action:
+          type: string
+          nullable: true
+        actor:
+          type: string
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+        occurredAt:
+          type: string
+          format: date-time
+          nullable: true
+        ipAddress:
+          type: string
+          nullable: true
+        userAgent:
+          type: string
+          nullable: true
+        correlationId:
+          type: string
+          nullable: true
+        previousValue:
+          type: string
+          nullable: true
+        newValue:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Notification:
+      type: object
+      description: Row of notifications
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        recipientEmail:
+          type: string
+          nullable: true
+        channel:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+        templateCode:
+          type: string
+          nullable: true
+        attempts:
+          type: integer
+          format: int64
+          nullable: true
+        lastError:
+          type: string
+          nullable: true
+        relatedEntityType:
+          type: string
+          nullable: true
+        relatedEntityId:
+          type: integer
+          format: int64
+          nullable: true
+        priority:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    SlaPolicy:
+      type: object
+      description: Row of sla_policies
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        priority:
+          type: string
+          nullable: true
+        responseHours:
+          type: integer
+          format: int32
+          nullable: true
+        resolutionHours:
+          type: integer
+          format: int32
+          nullable: true
+        active:
+          type: boolean
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        businessHoursOnly:
+          type: string
+          nullable: true
+        escalationEmail:
+          type: string
+          nullable: true
+        warningPercent:
+          type: integer
+          format: int64
+          nullable: true
+        validFrom:
+          type: string
+          format: date
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
+    Holiday:
+      type: object
+      description: Row of holidays
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        region:
+          type: string
+          nullable: true
+        holidayDate:
+          type: string
+          format: date
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        halfDay:
+          type: string
+          nullable: true
+        source:
+          type: string
+          nullable: true
+        observedDate:
+          type: string
+          format: date
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        lastModifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        versionNo:
+          type: integer
+          format: int64
+          nullable: true
+        sourceSystem:
+          type: string
+          nullable: true
+        externalRef:
+          type: string
+          nullable: true
+        tenantCode:
+          type: string
+          nullable: true
